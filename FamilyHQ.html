@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Family HQ"/>
+<meta name="theme-color" content="#FAF7F2"/>
+<title>Family HQ</title>
+<style>
+:root {
+  --cream: #FAF7F2;
+  --cream2: #F3EFE8;
+  --lavender: #E8E0F0;
+  --lavenderD: #C9B8E8;
+  --lavenderText: #7B5EA7;
+  --sage: #D4E6D4;
+  --sageD: #6B9E6B;
+  --powder: #D6E8F5;
+  --powderD: #5A9BC4;
+  --gold: #C9A84C;
+  --goldL: #F5E6C0;
+  --coral: #E8897A;
+  --coralL: #FAE0DC;
+  --text: #2A2420;
+  --text2: #6B5F57;
+  --text3: #A0958E;
+  --card: #FFFFFF;
+  --shadow: rgba(42,36,32,0.08);
+  --shadow2: rgba(42,36,32,0.04);
+  --border: rgba(42,36,32,0.08);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
+}
+.dark {
+  --cream: #1C1820;
+  --cream2: #241F2E;
+  --lavender: #2D2440;
+  --lavenderD: #9B7ED4;
+  --lavenderText: #C9A8F0;
+  --sage: #1E2E1E;
+  --sageD: #6B9E6B;
+  --powder: #1A2535;
+  --powderD: #5A9BC4;
+  --gold: #C9A84C;
+  --goldL: #3D3010;
+  --coral: #E8897A;
+  --coralL: #3D2020;
+  --text: #F5F0EB;
+  --text2: #B8A89E;
+  --text3: #7A6B63;
+  --card: #241F2E;
+  --shadow: rgba(0,0,0,0.3);
+  --shadow2: rgba(0,0,0,0.15);
+  --border: rgba(255,255,255,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { height:100%; }
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: -apple-system, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overscroll-behavior: none;
+  transition: background 0.3s, color 0.3s;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; outline: none; }
+::-webkit-scrollbar { display: none; }
+
+/* SPLASH */
+#splash {
+  position: fixed; inset: 0; z-index: 1000;
+  background: linear-gradient(160deg, #7B5EA7 0%, #C9B8E8 50%, #FAF7F2 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.6s ease;
+}
+#splash .logo { font-size: 72px; margin-bottom: 16px; animation: pulse 2s ease infinite; }
+#splash h1 { font-size: 36px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+#splash p { font-size: 16px; color: rgba(255,255,255,0.8); margin-top: 8px; }
+#splash .loader { margin-top: 48px; width: 40px; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; overflow: hidden; }
+#splash .loader-fill { height: 100%; background: white; border-radius: 2px; animation: load 1.8s ease forwards; }
+@keyframes load { from{width:0} to{width:100%} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+/* LAYOUT */
+#app { display: none; min-height: 100vh; padding-bottom: 90px; }
+.screen { display: none; animation: fadeIn 0.25s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -4px 20px var(--shadow);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 4px 0; color: var(--text3); transition: color 0.2s;
+}
+.nav-item.active { color: var(--lavenderText); }
+.nav-item .nav-icon { font-size: 22px; line-height: 1; }
+.nav-item .nav-label { font-size: 10px; font-weight: 600; }
+.nav-item.add-btn .nav-icon {
+  background: linear-gradient(135deg, var(--lavenderText), var(--powderD));
+  color: white; border-radius: 16px; width: 48px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 300; box-shadow: 0 4px 12px rgba(123,94,167,0.35);
+}
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: 0 2px 16px var(--shadow2), 0 1px 4px var(--shadow);
+  margin-bottom: 14px;
+  transition: background 0.3s;
+}
+.card-sm { padding: 14px 16px; border-radius: var(--radius-sm); }
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+/* HEADER */
+.page-header { padding: 56px 20px 0; }
+.page-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); }
+.page-subtitle { font-size: 14px; color: var(--text3); margin-top: 2px; }
+
+/* SECTION HEADER */
+.section-label {
+  font-size: 12px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin: 20px 0 10px;
+}
+
+/* GREETING CARD */
+.greeting-card {
+  background: linear-gradient(135deg, var(--lavenderText) 0%, #9B6EC4 100%);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  color: white;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(123,94,167,0.3);
+}
+.greeting-card::before {
+  content: '';
+  position: absolute; top: -30px; right: -20px;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 50%;
+}
+.greeting-card::after {
+  content: '';
+  position: absolute; bottom: -20px; right: 30px;
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+}
+.greeting-text { font-size: 24px; font-weight: 800; line-height: 1.2; position: relative; z-index: 1; }
+.greeting-sub { font-size: 13px; opacity: 0.85; margin-top: 6px; position: relative; z-index: 1; }
+.greeting-meta { display: flex; gap: 16px; margin-top: 16px; position: relative; z-index: 1; }
+.greeting-meta-item { display: flex; align-items: center; gap: 5px; font-size: 13px; opacity: 0.9; }
+
+/* PROGRESS RING */
+.ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ring-label { font-size: 11px; font-weight: 600; color: var(--text2); text-align: center; }
+svg.ring { transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--cream2); stroke-width: 6; }
+.ring-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.ring-pct { font-size: 13px; font-weight: 800; fill: var(--text); }
+
+/* PILL TABS */
+.pill-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; }
+.pill-tab {
+  flex-shrink: 0; padding: 7px 16px; border-radius: 50px;
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  background: var(--cream2); transition: all 0.2s;
+}
+.pill-tab.active {
+  background: var(--lavenderText); color: white;
+  box-shadow: 0 3px 10px rgba(123,94,167,0.3);
+}
+
+/* CHECK ITEM */
+.check-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; background: var(--card);
+  border-radius: var(--radius-sm); margin-bottom: 8px;
+  box-shadow: 0 1px 6px var(--shadow2);
+  transition: opacity 0.2s; cursor: pointer;
+}
+.check-item.done { opacity: 0.5; }
+.check-box {
+  width: 26px; height: 26px; border-radius: 8px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; background: var(--cream2);
+}
+.check-box.done { background: var(--sageD); border-color: var(--sageD); }
+.check-label { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); }
+.check-item.done .check-label { text-decoration: line-through; color: var(--text3); }
+.check-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* DINNER CARD */
+.dinner-card {
+  background: linear-gradient(135deg, #E8897A 0%, #C9604A 100%);
+  border-radius: var(--radius); padding: 20px;
+  color: white; margin-bottom: 14px;
+  box-shadow: 0 6px 20px rgba(232,137,122,0.3);
+}
+.dinner-title { font-size: 12px; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
+.dinner-name { font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+.dinner-meta { display: flex; gap: 12px; margin-top: 12px; }
+.dinner-tag { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
+
+/* NUDGE CARD */
+.nudge-card {
+  background: var(--goldL); border: 1px solid rgba(201,168,76,0.3);
+  border-radius: var(--radius-sm); padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+}
+.nudge-icon { font-size: 28px; flex-shrink: 0; }
+.nudge-text { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+
+/* RIGHT NOW CARD */
+.rightnow-card {
+  background: var(--powder);
+  border-radius: var(--radius-sm); padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+}
+.rightnow-dot { width: 10px; height: 10px; background: var(--powderD); border-radius: 50%; flex-shrink: 0; animation: blink 2s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.rightnow-text { flex: 1; }
+.rightnow-label { font-size: 11px; font-weight: 700; color: var(--powderD); text-transform: uppercase; letter-spacing: 1px; }
+.rightnow-main { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.rightnow-time { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* FAMILY PULSE */
+.pulse-grid { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+.pulse-card {
+  flex-shrink: 0; background: var(--card);
+  border-radius: var(--radius-sm); padding: 14px 16px; min-width: 120px;
+  box-shadow: 0 2px 10px var(--shadow2);
+}
+.pulse-avatar { font-size: 28px; margin-bottom: 6px; }
+.pulse-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.pulse-status { font-size: 11px; color: var(--text3); margin-top: 2px; line-height: 1.3; }
+
+/* MEAL CARD IN PLANNER */
+.meal-card {
+  background: var(--card); border-radius: var(--radius-sm);
+  margin-bottom: 8px; overflow: hidden;
+  box-shadow: 0 1px 6px var(--shadow2);
+}
+.meal-card-inner { padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.meal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.meal-day { font-size: 11px; font-weight: 700; color: var(--text3); min-width: 60px; }
+.meal-name { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.meal-swap { font-size: 12px; color: var(--lavenderText); font-weight: 700; padding: 5px 12px; background: var(--lavender); border-radius: 20px; }
+
+/* SCHEDULE BLOCK */
+.sched-block {
+  background: var(--card); border-radius: var(--radius-sm);
+  margin-bottom: 8px; overflow: hidden;
+  box-shadow: 0 1px 6px var(--shadow2);
+  border-left: 4px solid var(--lavenderD);
+}
+.sched-inner { padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.sched-time { font-size: 11px; font-weight: 600; color: var(--text3); min-width: 90px; line-height: 1.3; }
+.sched-label { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.sched-tag { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+.sched-now { font-size: 9px; font-weight: 800; color: var(--sageD); }
+
+/* SHOPPING */
+.shop-category { font-size: 11px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin: 16px 0 8px 4px; }
+.shop-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--card); border-radius: var(--radius-xs); margin-bottom: 6px; box-shadow: 0 1px 4px var(--shadow2); cursor: pointer; }
+.shop-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.shop-check.done { background: var(--sageD); border-color: var(--sageD); }
+.shop-label { flex: 1; font-size: 14px; color: var(--text); }
+.shop-item.done .shop-label { text-decoration: line-through; color: var(--text3); }
+
+/* AFFIRMATION */
+.aff-hero {
+  background: linear-gradient(160deg, #7B5EA7, #C9A84C);
+  border-radius: var(--radius); padding: 32px 24px;
+  text-align: center; color: white; margin-bottom: 20px;
+  box-shadow: 0 10px 30px rgba(123,94,167,0.3);
+}
+.aff-emoji { font-size: 48px; margin-bottom: 16px; }
+.aff-text { font-size: 18px; font-weight: 700; line-height: 1.6; margin-bottom: 24px; }
+.aff-actions { display: flex; gap: 10px; justify-content: center; }
+.aff-btn { padding: 11px 22px; border-radius: 50px; font-size: 14px; font-weight: 700; }
+.aff-btn.primary { background: white; color: var(--lavenderText); }
+.aff-btn.secondary { background: rgba(255,255,255,0.2); color: white; }
+
+/* PROFILE CARDS */
+.profile-hero { background: linear-gradient(135deg, var(--lavenderText), var(--powderD)); border-radius: var(--radius); padding: 24px; color: white; margin-bottom: 14px; display: flex; align-items: center; gap: 16px; }
+.profile-avatar { font-size: 52px; }
+.profile-name { font-size: 22px; font-weight: 800; }
+.profile-role { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: flex; align-items: flex-end; backdrop-filter: blur(4px); }
+.modal-sheet { background: var(--card); border-radius: 24px 24px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); width: 100%; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+.modal-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 20px; }
+.form-label { font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; margin-top: 14px; }
+.form-input { width: 100%; background: var(--cream2); border: 1.5px solid var(--border); border-radius: var(--radius-xs); color: var(--text); font-size: 15px; padding: 12px 14px; transition: border-color 0.2s; }
+.form-input:focus { border-color: var(--lavenderD); }
+.form-btn { width: 100%; padding: 15px; border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; margin-top: 20px; }
+.form-btn.primary { background: var(--lavenderText); color: white; box-shadow: 0 4px 14px rgba(123,94,167,0.35); }
+.form-btn.cancel { background: var(--cream2); color: var(--text2); margin-top: 10px; }
+
+/* DARK TOGGLE */
+.dark-toggle { position: fixed; top: 16px; right: 16px; z-index: 200; background: var(--card); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--shadow); font-size: 18px; }
+
+/* PROGRESS BAR */
+.prog-bar { height: 6px; background: var(--cream2); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--lavenderText), var(--sageD)); transition: width 0.4s ease; }
+
+/* INPUT ROW */
+.input-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.input-row .form-input { flex: 1; }
+.input-row .add-btn-sm { padding: 12px 18px; border-radius: var(--radius-xs); background: var(--lavenderText); color: white; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+/* CAT PILLS */
+.cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.cat-pill { padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 700; border: 2px solid transparent; transition: all 0.2s; }
+
+/* POPUP */
+.popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 400; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.popup-card { background: var(--card); border-radius: var(--radius); padding: 32px 24px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 20px 60px var(--shadow); animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* STATS ROW */
+.stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.stat-card { flex: 1; background: var(--card); border-radius: var(--radius-sm); padding: 14px 12px; text-align: center; box-shadow: 0 1px 6px var(--shadow2); }
+.stat-num { font-size: 24px; font-weight: 800; color: var(--text); }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; font-weight: 600; }
+
+/* SCROLL CONTAINER */
+.scroll-pad { padding: 0 20px; }
+
+/* SEASONAL THEMES */
+body.spring { --cream:#F8FBF0; --cream2:#EEF5E4; }
+body.summer { --cream:#FDF8EE; --cream2:#F5EDD6; }
+body.fall   { --cream:#FBF5EE; --cream2:#F2E8D8; }
+body.winter { --cream:#F2F5FA; --cream2:#E4EAF5; }
+
+/* ALWAYS WITH YOU - small subtle card */
+.always-card {
+  background: var(--lavender);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex; align-items: flex-start; gap: 12px;
+  border-left: 3px solid var(--lavenderD);
+}
+.always-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.always-text { flex: 1; }
+.always-name { font-size: 11px; font-weight: 700; color: var(--lavenderText); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.always-quote { font-size: 13px; color: var(--text2); line-height: 1.55; font-style: italic; }
+
+/* PRAYER CARD */
+.prayer-card {
+  background: linear-gradient(135deg, #2A4A2A, #4A6B4A);
+  border-radius: var(--radius); padding: 22px; color: white;
+  margin-bottom: 14px; box-shadow: 0 6px 20px rgba(42,74,42,0.3);
+}
+.prayer-verse { font-size:15px; font-weight:600; line-height:1.7; font-style:italic; margin-bottom:8px; }
+.prayer-ref { font-size:12px; opacity:0.75; font-weight:700; }
+
+/* WATER TRACKER */
+.water-grid { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.water-drop { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; transition:all 0.2s; border:2px solid var(--border); background:var(--cream2); }
+.water-drop.filled { background:var(--powder); border-color:var(--powderD); }
+
+/* MOOD SELECTOR */
+.mood-grid { display:flex; gap:10px; justify-content:space-around; margin:12px 0; }
+.mood-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px; border-radius:var(--radius-xs); cursor:pointer; transition:all 0.2s; border:2px solid transparent; background:var(--cream2); flex:1; }
+.mood-btn.selected { border-color:var(--lavenderD); background:var(--lavender); }
+.mood-emoji { font-size:24px; }
+.mood-label { font-size:10px; font-weight:700; color:var(--text3); }
+
+/* MEMORY CARD */
+.memory-card { background:var(--card); border-radius:var(--radius-sm); padding:16px; margin-bottom:10px; box-shadow:0 2px 10px var(--shadow2); display:flex; gap:14px; align-items:flex-start; }
+.memory-emoji { font-size:32px; flex-shrink:0; }
+.memory-title { font-size:15px; font-weight:700; color:var(--text); }
+.memory-date { font-size:11px; color:var(--text3); margin-top:2px; font-weight:600; }
+.memory-note { font-size:13px; color:var(--text2); margin-top:6px; line-height:1.5; }
+
+/* BUDGET */
+.budget-bar { height:8px; background:var(--cream2); border-radius:4px; overflow:hidden; margin-top:8px; }
+.budget-fill { height:100%; border-radius:4px; transition:width 0.4s; }
+.payday-badge { background:var(--sage); color:var(--sageD); font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; display:inline-block; }
+
+/* WELLNESS SUMMARY */
+.wellness-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.wellness-mini { background:var(--card); border-radius:var(--radius-sm); padding:14px; text-align:center; box-shadow:0 1px 6px var(--shadow2); cursor:pointer; }
+.wellness-mini .wm-icon { font-size:28px; margin-bottom:6px; }
+.wellness-mini .wm-label { font-size:11px; font-weight:700; color:var(--text3); }
+.wellness-mini .wm-val { font-size:18px; font-weight:800; color:var(--text); margin-top:2px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo">🏡</div>
+  <h1>Family HQ</h1>
+  <p>Your home, your rules</p>
+  <div class="loader"><div class="loader-fill"></div></div>
+</div>
+
+<!-- DARK MODE TOGGLE -->
+<button class="dark-toggle" id="darkToggle">☀️</button>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="scroll-pad">
+      <div style="height:16px"></div>
+
+      <!-- Greeting -->
+      <div class="greeting-card" id="greetingCard">
+        <div class="greeting-text" id="greetingText">Good Morning, Mama ☀️</div>
+        <div class="greeting-sub" id="greetingDate"></div>
+        <div class="greeting-meta">
+          <div class="greeting-meta-item">🌤️ <span id="greetingWeather">67°F · Partly Cloudy</span></div>
+          <div class="greeting-meta-item">⏰ <span id="greetingTime"></span></div>
+        </div>
+      </div>
+
+      <!-- Right Now -->
+      <div class="rightnow-card" id="rightNowCard">
+        <div class="rightnow-dot"></div>
+        <div class="rightnow-text">
+          <div class="rightnow-label">Right Now</div>
+          <div class="rightnow-main" id="rightNowMain">Loading your schedule...</div>
+          <div class="rightnow-time" id="rightNowTime"></div>
+        </div>
+        <div style="font-size:20px">→</div>
+      </div>
+
+      <!-- Gentle Nudge -->
+      <div class="nudge-card" id="nudgeCard">
+        <div class="nudge-icon">💜</div>
+        <div class="nudge-text" id="nudgeText">Loading your daily nudge...</div>
+      </div>
+
+      <!-- Family Pulse -->
+      <div class="section-label">Family Pulse</div>
+      <div class="pulse-grid">
+        <div class="pulse-card">
+          <div class="pulse-avatar">👩🏾</div>
+          <div class="pulse-name">You</div>
+          <div class="pulse-status" id="momStatus">Checking schedule...</div>
+        </div>
+        <div class="pulse-card">
+          <div class="pulse-avatar">👨🏾</div>
+          <div class="pulse-name">Husband</div>
+          <div class="pulse-status" id="dadStatus">Off Thu & Fri</div>
+        </div>
+        <div class="pulse-card">
+          <div class="pulse-avatar">👦🏾</div>
+          <div class="pulse-name">Ja'Kai</div>
+          <div class="pulse-status">Home · Summer break</div>
+        </div>
+        <div class="pulse-card">
+          <div class="pulse-avatar">👧🏾</div>
+          <div class="pulse-name">Daughter</div>
+          <div class="pulse-status">Home · Summer break</div>
+        </div>
+      </div>
+
+      <!-- Tonight's Dinner -->
+      <div class="section-label">Tonight's Dinner</div>
+      <div class="dinner-card" id="dinnerCard">
+        <div class="dinner-title">🍽️ Tonight</div>
+        <div class="dinner-name" id="dinnerName">Baked Chicken + Rice + Veggies</div>
+        <div class="dinner-meta">
+          <div class="dinner-tag">Prep: 15 min</div>
+          <div class="dinner-tag">Cook: 45 min</div>
+          <div class="dinner-tag">Ja'Kai: ✓ Safe</div>
+        </div>
+      </div>
+
+      <!-- Home Progress -->
+      <div class="section-label">Home Progress</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-around;padding:8px 0" id="progressRings">
+          <!-- rings rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Shopping Summary -->
+      <div class="section-label">Shopping List</div>
+      <div class="card card-sm" id="shoppingSummary" style="display:flex;align-items:center;gap:14px;cursor:pointer">
+        <div style="font-size:32px">🛒</div>
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:700;color:var(--text)" id="shopCount">0 items remaining</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">Tap to open your list</div>
+        </div>
+        <div style="font-size:18px;color:var(--text3)">›</div>
+      </div>
+
+      <!-- Prayer / Verse -->
+      <div class="section-label">Daily Word</div>
+      <div class="prayer-card" id="prayerCard" style="cursor:pointer">
+        <div class="prayer-verse" id="dailyVerse"></div>
+        <div class="prayer-ref" id="dailyRef"></div>
+        <div style="margin-top:12px;font-size:12px;opacity:0.7">Tap to open Prayer Journal →</div>
+      </div>
+
+      <!-- Always With You -->
+      <div class="always-card" id="alwaysCard">
+        <div class="always-icon">💜</div>
+        <div class="always-text">
+          <div class="always-name" id="alwaysName">Always With You</div>
+          <div class="always-quote" id="alwaysQuote"></div>
+        </div>
+      </div>
+
+      <!-- Memory of the Day -->
+      <div class="section-label">Memory of the Day ✨</div>
+      <div class="card card-sm" id="memoryOfDay" style="display:flex;align-items:center;gap:14px;cursor:pointer">
+        <div style="font-size:36px" id="memoryEmoji">🌊</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700;color:var(--text)" id="memoryTitle">Ocean Shores Beach Trip</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px" id="memoryDate">July 4th Weekend 2026</div>
+        </div>
+        <div style="font-size:18px;color:var(--text3)">›</div>
+      </div>
+
+      <!-- Wellness Quick View -->
+      <div class="section-label">Wellness Check</div>
+      <div class="wellness-row" id="wellnessMinis">
+        <div class="wellness-mini" id="waterMini">
+          <div class="wm-icon">💧</div>
+          <div class="wm-val" id="waterVal">0/8</div>
+          <div class="wm-label">Glasses of Water</div>
+        </div>
+        <div class="wellness-mini" id="moodMini">
+          <div class="wm-icon" id="moodIcon">🌸</div>
+          <div class="wm-val" id="moodVal">--</div>
+          <div class="wm-label">Today's Mood</div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+    </div>
+  </div>
+
+  <!-- PLANNER SCREEN -->
+  <div class="screen" id="screen-planner">
+    <div class="scroll-pad">
+      <div class="page-header" style="padding-top:16px">
+        <div class="page-title">Planner</div>
+        <div class="page-subtitle" id="plannerDate"></div>
+      </div>
+
+      <div class="pill-tabs" style="margin-top:16px" id="plannerTabs">
+        <button class="pill-tab active" data-ptab="schedule">Schedule</button>
+        <button class="pill-tab" data-ptab="meals">Meals</button>
+        <button class="pill-tab" data-ptab="clean">Cleaning</button>
+      </div>
+
+      <!-- Schedule sub -->
+      <div id="ptab-schedule">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px" id="schedViewTabs">
+          <button class="pill-tab active" style="padding:6px 8px;font-size:11px" data-sview="mwf">Mon–Wed</button>
+          <button class="pill-tab" style="padding:6px 8px;font-size:11px" data-sview="thfri">Thu & Fri</button>
+          <button class="pill-tab" style="padding:6px 8px;font-size:11px" data-sview="saturday">Saturday</button>
+          <button class="pill-tab" style="padding:6px 8px;font-size:11px" data-sview="sunday">Sunday</button>
+        </div>
+        <div id="schedBlocks"></div>
+        <button id="addBlockBtn" style="width:100%;padding:14px;border-radius:var(--radius-sm);border:2px dashed var(--border);color:var(--text3);font-size:14px;font-weight:600;margin-top:4px">+ Add Block</button>
+      </div>
+
+      <!-- Meals sub -->
+      <div id="ptab-meals" style="display:none">
+        <button id="addAllShopBtn" style="width:100%;padding:14px;border-radius:var(--radius-sm);background:var(--sage);color:var(--sageD);font-size:14px;font-weight:700;margin-bottom:14px">🛒 Add This Week's Ingredients to List</button>
+        <div id="mealPlanList"></div>
+      </div>
+
+      <!-- Clean sub -->
+      <div id="ptab-clean" style="display:none">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px" id="cleanTabs">
+          <button class="pill-tab active" style="padding:6px 8px;font-size:11px" data-ctab="daily">Daily</button>
+          <button class="pill-tab" style="padding:6px 8px;font-size:11px" data-ctab="weekly">Weekly</button>
+          <button class="pill-tab" style="padding:6px 8px;font-size:11px" data-ctab="deep">Deep Clean</button>
+        </div>
+        <div id="cleanContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAMILY SCREEN -->
+  <div class="screen" id="screen-family">
+    <div class="scroll-pad">
+      <div class="page-header" style="padding-top:16px">
+        <div class="page-title">Family</div>
+        <div class="page-subtitle">Your crew's details</div>
+      </div>
+      <div class="pill-tabs" style="margin-top:16px" id="familyTabs">
+        <button class="pill-tab active" data-ftab="mom">👩🏾 You</button>
+        <button class="pill-tab" data-ftab="husband">👨🏾 Husband</button>
+        <button class="pill-tab" data-ftab="jakai">👦🏾 Ja'Kai</button>
+        <button class="pill-tab" data-ftab="daughter">👧🏾 Daughter</button>
+      </div>
+      <div id="familyContent"></div>
+    </div>
+  </div>
+
+  <!-- MORE SCREEN -->
+  <div class="screen" id="screen-more">
+    <div class="scroll-pad">
+      <div class="page-header" style="padding-top:16px">
+        <div class="page-title">More</div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="pill-tabs" id="moreTabs">
+          <button class="pill-tab active" data-mtab="shopping">🛒 Shopping</button>
+          <button class="pill-tab" data-mtab="affirmations">💜 You</button>
+          <button class="pill-tab" data-mtab="wellness">🌸 Wellness</button>
+          <button class="pill-tab" data-mtab="budget">💰 Budget</button>
+          <button class="pill-tab" data-mtab="memories">✨ Memories</button>
+          <button class="pill-tab" data-mtab="prayer">🙏 Prayer</button>
+          <button class="pill-tab" data-mtab="anchors">⚓ Anchors</button>
+          <button class="pill-tab" data-mtab="meals">🍽️ Meals</button>
+        </div>
+        <div id="moreContent"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- EDIT BLOCK MODAL -->
+<div class="modal-overlay" id="editModal" style="display:none">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="editModalTitle">Add Block</div>
+    <div class="form-label">Time Label</div>
+    <input class="form-input" id="eTime" placeholder="e.g. 7:00–8:00 AM"/>
+    <div class="form-label">Start Hour (0–23)</div>
+    <input class="form-input" id="eStartH" type="number" placeholder="7"/>
+    <div class="form-label">Start Minute</div>
+    <input class="form-input" id="eStartM" type="number" placeholder="0"/>
+    <div class="form-label">Block Name</div>
+    <input class="form-input" id="eLabel" placeholder="e.g. Morning workout"/>
+    <div class="form-label">Note</div>
+    <textarea class="form-input" id="eNote" rows="3" placeholder="Optional tip..." style="resize:vertical"></textarea>
+    <div class="form-label">Category</div>
+    <div class="cat-pills" id="catPills"></div>
+    <button class="form-btn primary" id="saveBlockBtn">Save Block</button>
+    <button class="form-btn cancel" id="cancelBlockBtn">Cancel</button>
+  </div>
+</div>
+
+<!-- AFFIRMATION POPUP -->
+<div class="popup-overlay" id="affPopup" style="display:none">
+  <div class="popup-card">
+    <div style="font-size:48px;margin-bottom:16px">💜</div>
+    <div style="font-size:17px;font-weight:700;color:var(--text);line-height:1.6;margin-bottom:24px" id="popupAffText"></div>
+    <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:24px">Family HQ · Just for you</div>
+    <button style="width:100%;padding:14px;border-radius:50px;background:linear-gradient(135deg,var(--lavenderText),var(--powderD));color:white;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(123,94,167,0.35)" id="closeAffPopup">I needed that 💜</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CAT = {
+  morning:{label:'Morning',color:'#C9A84C',bg:'#F5E6C0',text:'#7A6010'},
+  work:   {label:'Work',   color:'#5A9BC4',bg:'#D6E8F5',text:'#1A4A6A'},
+  kids:   {label:'Kids',   color:'#6B9E6B',bg:'#D4E6D4',text:'#2A5A2A'},
+  home:   {label:'Home',   color:'#9B7ED4',bg:'#E8E0F0',text:'#4A2A7A'},
+  me:     {label:'YOU',    color:'#E8897A',bg:'#FAE0DC',text:'#7A2A1A'},
+  wind:   {label:'Wind Down',color:'#5A9BC4',bg:'#D6E8F5',text:'#1A4A6A'},
+};
+
+const SCHEDULES = {
+  mwf:[
+    {id:1,time:'4:15 AM',sH:4,sM:15,label:'Wake up',cat:'morning',note:'Quiet time before the house moves.'},
+    {id:2,time:'4:15–4:45 AM',sH:4,sM:15,label:'Get ready',cat:'morning',note:'Your uninterrupted window.'},
+    {id:3,time:'4:45–5:10 AM',sH:4,sM:45,label:'Coffee + breakfast',cat:'morning',note:'Eat something real before you go.'},
+    {id:4,time:'5:10–5:20 AM',sH:5,sM:10,label:'Wake kids + handoff',cat:'kids',note:'Quick handoff to husband.'},
+    {id:5,time:'5:20–5:40 AM',sH:5,sM:20,label:'Commute',cat:'work',note:'Podcast, music, silence.'},
+    {id:6,time:'6:00 AM–2:30 PM',sH:6,sM:0,label:'Work',cat:'work',note:'Do your thing. Take a real lunch break.'},
+    {id:7,time:'2:30–2:50 PM',sH:14,sM:30,label:'Commute home',cat:'me',note:'Decompress. Let work stay at work.'},
+    {id:8,time:'3:00–5:00 PM',sH:15,sM:0,label:'Home with the kids',cat:'kids',note:'Activities, pool, whatever the day calls for.'},
+    {id:9,time:'5:00–6:00 PM',sH:17,sM:0,label:'Dinner together',cat:'kids',note:'The togetherness is the point.'},
+    {id:10,time:'6:00–7:30 PM',sH:18,sM:0,label:'Kid wind-down',cat:'kids',note:"Baths, sensory cool-down for Ja'Kai."},
+    {id:11,time:'7:30–8:00 PM',sH:19,sM:30,label:'House reset',cat:'home',note:'10 minutes only.'},
+    {id:12,time:'8:00–9:00 PM',sH:20,sM:0,label:'YOU + couple time',cat:'me',note:'Your hour. Guard it.'},
+    {id:13,time:'9:00–9:30 PM',sH:21,sM:0,label:'Wind down + bed',cat:'wind',note:'4:15 alarm comes fast.'},
+  ],
+  thfri:[
+    {id:1,time:'4:15 AM',sH:4,sM:15,label:'Wake up',cat:'morning',note:'Husband handles the morning.'},
+    {id:2,time:'4:15–4:45 AM',sH:4,sM:15,label:'Get ready',cat:'morning',note:'Quiet house, no kid stress.'},
+    {id:3,time:'4:45–5:10 AM',sH:4,sM:45,label:'Coffee + breakfast',cat:'morning',note:'Steal a quiet moment.'},
+    {id:4,time:'5:20–5:40 AM',sH:5,sM:20,label:'Commute',cat:'work',note:"Husband's got the whole day."},
+    {id:5,time:'6:00 AM–2:30 PM',sH:6,sM:0,label:'Work',cat:'work',note:'Husband is running the house.'},
+    {id:6,time:'2:30–2:50 PM',sH:14,sM:30,label:'Commute home',cat:'me',note:'Come home ready to reconnect.'},
+    {id:7,time:'3:00–4:30 PM',sH:15,sM:0,label:'YOUR block 🎉',cat:'me',note:'Kids are covered. This time is yours.'},
+    {id:8,time:'4:30–6:00 PM',sH:16,sM:30,label:'Family hang',cat:'kids',note:'Rejoin the crew.'},
+    {id:9,time:'6:00–7:00 PM',sH:18,sM:0,label:'Dinner',cat:'kids',note:'Maybe husband cooks tonight.'},
+    {id:10,time:'7:00–8:30 PM',sH:19,sM:0,label:'Kid wind-down',cat:'kids',note:'Consistent routine.'},
+    {id:11,time:'8:30–9:00 PM',sH:20,sM:30,label:'Wind down + bed',cat:'wind',note:'4:15 comes fast.'},
+  ],
+  saturday:[
+    {id:1,time:'6:30–8:00 AM',sH:6,sM:30,label:'Sleep in',cat:'morning',note:"You've been up at 4:15 all week."},
+    {id:2,time:'8:00–9:30 AM',sH:8,sM:0,label:'Slow family morning',cat:'kids',note:'Pancakes, cartoons, no agenda.'},
+    {id:3,time:'9:30–11:30 AM',sH:9,sM:30,label:'Home reset',cat:'home',note:'Cleaning, laundry, groceries.'},
+    {id:4,time:'11:30 AM–1 PM',sH:11,sM:30,label:'Lunch + downtime',cat:'kids',note:'Everyone decompress.'},
+    {id:5,time:'1:00–3:00 PM',sH:13,sM:0,label:'YOUR protected time 💅',cat:'me',note:'Non-negotiable. You do you.'},
+    {id:6,time:'3:00–6:00 PM',sH:15,sM:0,label:'Family activity',cat:'kids',note:'Beach, park, pool.'},
+    {id:7,time:'6:00–7:30 PM',sH:18,sM:0,label:'Dinner + chill',cat:'kids',note:'Easy dinner, movie night.'},
+    {id:8,time:'7:30–9:30 PM',sH:19,sM:30,label:'Adult time',cat:'me',note:'You and your husband. Connect.'},
+  ],
+  sunday:[
+    {id:1,time:'7:00–9:00 AM',sH:7,sM:0,label:'Slow Sunday morning',cat:'morning',note:'Coffee, breakfast, no rushing.'},
+    {id:2,time:'9:00–11:30 AM',sH:9,sM:0,label:'Meal prep 🍳',cat:'home',note:'This saves you Mon–Wed.'},
+    {id:3,time:'11:30 AM–1 PM',sH:11,sM:30,label:'Family time',cat:'kids',note:'Church, outdoors, your tradition.'},
+    {id:4,time:'1:00–3:00 PM',sH:13,sM:0,label:'Rest',cat:'me',note:'Resting Sunday is productive.'},
+    {id:5,time:'3:00–4:30 PM',sH:15,sM:0,label:'Week prep',cat:'home',note:'Confirm the week, kid logistics.'},
+    {id:6,time:'4:30–6:30 PM',sH:16,sM:30,label:'Family dinner',cat:'kids',note:'Make it feel like a ritual.'},
+    {id:7,time:'6:30–8:30 PM',sH:18,sM:30,label:'Wind-down + couple time',cat:'wind',note:'Easy evening with husband.'},
+    {id:8,time:'8:30–9:00 PM',sH:20,sM:30,label:'Monday prep + bed',cat:'home',note:'Clothes out, alarm set.'},
+  ]
+};
+
+const DAILY_TASKS=[
+  {id:'d1',task:'Make all beds',sub:'Bedrooms · 10 min'},
+  {id:'d2',task:'Wipe kitchen counters + stove',sub:'Kitchen · 5 min'},
+  {id:'d3',task:'Dishes / run dishwasher',sub:'Kitchen · 10 min'},
+  {id:'d4',task:'Wipe bathroom sink + mirror',sub:'Bathroom · 3 min'},
+  {id:'d5',task:'Quick living room tidy',sub:'Living Room · 10 min'},
+  {id:'d6',task:'Sweep or vacuum kitchen floor',sub:'Floors · 5 min'},
+  {id:'d7',task:'Take out trash if full',sub:'Throughout · 5 min'},
+  {id:'d8',task:'1 load of laundry start to finish',sub:'Laundry · 60 min'},
+];
+const WEEKLY_TASKS=[
+  {id:'w1',day:'Monday',task:'Bathrooms — toilets, sinks, mirrors',sub:'20–30 min'},
+  {id:'w2',day:'Tuesday',task:'Vacuum all rugs + mop hard floors',sub:'30–45 min'},
+  {id:'w3',day:'Wednesday',task:"Kids' rooms — organize, dust, wipe",sub:'20–30 min'},
+  {id:'w4',day:'Thursday',task:'Laundry deep day — sheets, towels, clothes',sub:'2–3 hrs · Husband is off!'},
+  {id:'w5',day:'Friday',task:'Kitchen deep clean — fridge, microwave, appliances',sub:'30–45 min'},
+  {id:'w6',day:'Saturday',task:'Living room + dining room deep clean',sub:'30 min'},
+  {id:'w7',day:'Sunday',task:'Whole house scan + restock supplies',sub:'20 min'},
+];
+const DEEP_TASKS=[
+  {id:'dp1',task:'Deep clean oven + hood vent',sub:'Monthly'},
+  {id:'dp2',task:'Clean inside fridge — shelves + drawers',sub:'Monthly'},
+  {id:'dp3',task:'Wash shower curtain + liner',sub:'Monthly'},
+  {id:'dp4',task:'Clean ceiling fans + light fixtures',sub:'Monthly'},
+  {id:'dp5',task:'Wipe baseboards + door frames',sub:'Monthly'},
+  {id:"dp6",task:"Organize kids' closets — donate what doesn't fit",sub:'Monthly'},
+  {id:'dp7',task:'Wash throw pillows + blankets',sub:'Monthly'},
+  {id:'dp8',task:'Deep clean bathrooms — grout, caulk, exhaust fan',sub:'Monthly'},
+  {id:'dp9',task:'Purge junk drawer + organize entryway',sub:'Monthly'},
+  {id:'dp10',task:'Flip/rotate mattresses',sub:'Every 3 months'},
+  {id:'dp11',task:'Clean windows inside + out',sub:'Seasonally'},
+  {id:'dp12',task:'Steam clean carpets',sub:'Every 3 months'},
+];
+
+const MEALS=[
+  {id:'m1',name:'Smothered Chicken + Rice',theme:'Soul Food',protein:'Chicken',jakai:'Chicken strips + plain rice + mandarins',prep:20,cook:45,ing:['8 chicken thighs','1 cup flour','1 tsp garlic powder','1 tsp paprika','salt & pepper','2 cups chicken broth','1 onion','1 bell pepper','2 tbsp butter','1 cup mushrooms']},
+  {id:'m2',name:'Mac & Cheese (homemade)',theme:'Soul Food',protein:'None',jakai:'✓ Same meal as everyone!',prep:15,cook:40,ing:['1 lb elbow macaroni','4 tbsp butter','¼ cup flour','3 cups whole milk','2 cups sharp cheddar','1 cup Gruyère','1 tsp mustard powder','salt & pepper','breadcrumbs']},
+  {id:'m3',name:'BBQ Chicken + Potato Salad',theme:'American',protein:'Chicken',jakai:'BBQ chicken or nuggets + corn',prep:20,cook:50,ing:['8 chicken pieces','1 cup BBQ sauce','2 lbs potatoes','3 eggs hard boiled','½ cup mayo','2 tbsp mustard','3 stalks celery','4 ears corn']},
+  {id:'m4',name:'Buffalo Wings + Fries',theme:'American',protein:'Chicken',jakai:'Plain wings or nuggets + fries',prep:10,cook:45,ing:['3 lbs chicken wings','½ cup hot sauce','4 tbsp butter','2 lbs russet potatoes','vegetable oil','ranch']},
+  {id:'m5',name:'Oxtail Stew + Rice + Cornbread',theme:'Soul Food',protein:'Beef',jakai:'Chicken strips + plain rice + mandarins',prep:20,cook:180,ing:['3 lbs oxtail','1 onion','4 garlic cloves','2 carrots','1 can diced tomatoes','2 cups beef broth','1 tsp allspice','thyme','2 cups rice','Jiffy cornbread']},
+  {id:'m6',name:'Fried Catfish + Hush Puppies',theme:'Soul Food',protein:'Fish',jakai:'Chicken nuggets + fries + mandarins',prep:15,cook:30,ing:['4 catfish fillets','1 cup cornmeal','½ cup flour','1 tsp cayenne','vegetable oil','1 egg','½ cup buttermilk','2 lbs collard greens']},
+  {id:'m7',name:'Ground Beef Taco Bar',theme:'Mexican',protein:'Beef',jakai:'Taco meat in bowl + rice + mandarins',prep:15,cook:20,ing:['2 lbs ground beef','2 packets taco seasoning','black beans','shredded lettuce','2 tomatoes','cheddar','sour cream','guacamole','tortillas','lime']},
+  {id:'m8',name:'Sheet Pan Chicken Fajitas',theme:'Mexican',protein:'Chicken',jakai:'Chicken strips + fries + mandarins',prep:15,cook:25,ing:['2 lbs chicken breast sliced','3 bell peppers','1 onion','3 tbsp olive oil','2 tsp cumin','2 tsp chili powder','flour tortillas','sour cream','salsa','lime']},
+  {id:'m9',name:'Homemade Pizza Night',theme:'American',protein:'Mixed',jakai:'✓ SAFE — builds his own!',prep:20,cook:20,ing:['2 cups flour','1 packet yeast','1 tsp sugar','¾ cup warm water','2 tbsp olive oil','1 cup pizza sauce','2 cups mozzarella','pepperoni','bell peppers','mushrooms']},
+  {id:'m10',name:'Teriyaki Chicken Bowls',theme:'Asian',protein:'Chicken',jakai:'Plain chicken + plain rice + mandarins',prep:15,cook:25,ing:['2 lbs chicken thighs','½ cup soy sauce','¼ cup honey','2 tbsp rice vinegar','1 tsp sesame oil','2 garlic cloves','2 cups jasmine rice','edamame','cucumber','sesame seeds']},
+  {id:'m11',name:'Korean BBQ Bulgogi Bowls',theme:'Asian',protein:'Beef',jakai:'Plain beef + rice + orange slices',prep:20,cook:15,ing:['2 lbs ribeye sliced','¼ cup soy sauce','2 tbsp brown sugar','1 tbsp sesame oil','4 garlic cloves','1 Asian pear grated','2 cups jasmine rice','gochujang','pickled cucumber']},
+  {id:'m12',name:'Fried Rice (egg + veggies)',theme:'Asian',protein:'Egg',jakai:'Fried rice ✓ familiar texture!',prep:10,cook:15,ing:['4 cups cooked rice','4 eggs','1 cup frozen peas & carrots','½ onion','3 garlic cloves','3 tbsp soy sauce','1 tbsp oyster sauce','1 tsp sesame oil']},
+  {id:'m13',name:'PNW Crispy Fish Tacos',theme:'PNW',protein:'Fish',jakai:'Chicken nuggets + fries + mandarins',prep:20,cook:20,ing:['1.5 lbs cod or halibut','1 cup flour','1 tsp baking powder','1 cup cold sparkling water','oil for frying','2 cups cabbage','½ cup mayo','2 tbsp hot sauce','2 limes','corn tortillas','avocado']},
+  {id:'m14',name:'Garlic Butter Shrimp + Grits',theme:'Soul Food',protein:'Shrimp',jakai:'Chicken strips + plain grits + mandarins',prep:10,cook:25,ing:['1.5 lbs large shrimp','4 tbsp butter','6 garlic cloves','½ tsp red pepper flakes','lemon juice','1½ cups stone ground grits','4 cups chicken broth','1 cup cheddar']},
+  {id:'m15',name:'Breakfast for Dinner',theme:'American',protein:'Egg',jakai:'Pancakes ✓ + scrambled eggs + mandarins!',prep:10,cook:20,ing:['2 cups pancake mix','1½ cups milk','2 eggs','butter','1 lb turkey sausage','maple syrup','mandarin oranges']},
+];
+
+const WEEK_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const INIT_PLAN={Monday:'m10',Tuesday:'m8',Wednesday:'m12',Thursday:'m9',Friday:'m13',Saturday:'m1',Sunday:'m3'};
+
+const AFFIRMATIONS=[
+  "You set your alarm for 4:15 AM for your family. That is not small. That is everything.",
+  "Before the sun is up, you are already showing up. That kind of love does not go unnoticed.",
+  "Shirley would look at you and say: That is my baby, doing it all. She would be so proud.",
+  "There is no better mom for Ja'Kai than you. You see him fully — every single part of him.",
+  "The way you advocate for Ja'Kai? That is not something every mom does. You fight for him without thinking twice.",
+  "Ja'Kai does not need a perfect world. He needs YOU — and he has you. That is more than enough.",
+  "Every small win with Ja'Kai — a new food tried, a word said, a smile — happened because of the environment YOU created.",
+  "Your daughter sees a strong woman every single day. She will carry that with her forever.",
+  "You just worked a full shift and came home to do it all over again. That takes a different kind of strength.",
+  "Rest is not laziness. Rest is how you keep going. You have earned every minute of downtime.",
+  "4:15 AM is brutal. And you do it anyway. That is character — not just routine.",
+  "You are not just keeping this family afloat. You are steering the whole ship. Captain energy only.",
+  "You are enough. Not enough considering everything. Just — enough. Period.",
+  "Tiffany would be so proud of you. And Shirley too. Keep going, Kisa. 💜",
+  "The version of you from 5 years ago would look at you now and be amazed.",
+  "You are not just a mom. You are a provider, a planner, a safe haven, a whole vibe. All at once.",
+  "Your kids do not need perfect. They need present. And you show up present every day.",
+  "Hard mornings do not mean bad days. Hard days do not mean bad moms. You are good.",
+  "Everything you are building right now — the routines, the rhythms — is going to pay off.",
+  "You show up for your kids even on the days you are running on empty. That is extraordinary.",
+  "You walked out that door this morning so your kids can have everything. That is a queen move.",
+  "The fact that you are thinking about being a better mom means you already are one.",
+  "Balance does not mean equal. It means intentional. And you are so intentional about your people.",
+  "Your husband chose you because you are exactly who this family needs. He sees it. So should you.",
+];
+
+const NUDGES=[
+  "Drink some water. You probably haven't had enough today. 💧",
+  "Take five quiet minutes for yourself. You've earned it. ✨",
+  "You're doing a great job, Kisa. More than you know. 💜",
+  "Don't forget to thaw dinner. Future-you says thank you. ❄️",
+  "Check in with yourself today. How are YOU really doing? 🌸",
+  "One load of laundry. That's all. Just one. 👗",
+  "You are your kids' safe place. That's everything. 🏡",
+  "Eat something real today. You can't pour from an empty cup. 🍊",
+  "Tiffany and Shirley are always with you. You are never alone. 💜",
+  "Text someone you love today. Connection is medicine. 📱",
+  "You woke up at 4:15 AM today. That alone is extraordinary. 👑",
+  "Be gentle with yourself. You are doing so much. 🌸",
+  "The best mom for Ja'Kai is YOU. Never forget that. 💛",
+  "Rest is not giving up. Rest is how you keep going. ✨",
+];
+
+const DAILY_VERSES=[
+  {verse:"I can do all things through Christ who strengthens me.",ref:"Philippians 4:13"},
+  {verse:"She is clothed with strength and dignity, and she laughs without fear of the future.",ref:"Proverbs 31:25"},
+  {verse:"The Lord your God is with you, the Mighty Warrior who saves.",ref:"Zephaniah 3:17"},
+  {verse:"Be strong and courageous. Do not be afraid; do not be discouraged.",ref:"Joshua 1:9"},
+  {verse:"God is within her, she will not fall.",ref:"Psalm 46:5"},
+  {verse:"Trust in the Lord with all your heart and lean not on your own understanding.",ref:"Proverbs 3:5"},
+  {verse:"For I know the plans I have for you, declares the Lord, plans to prosper you.",ref:"Jeremiah 29:11"},
+];
+
+const BUDGET_CATS=[
+  {id:'housing',label:'Housing/Rent',icon:'🏠',color:'#9B7ED4',budget:0,bills:[]},
+  {id:'groceries',label:'Groceries',icon:'🛒',color:'#6B9E6B',budget:0,bills:[]},
+  {id:'kids',label:'Kids & School',icon:'🎒',color:'#5A9BC4',budget:0,bills:[]},
+  {id:'transport',label:'Transport',icon:'🚗',color:'#C9A84C',budget:0,bills:[]},
+  {id:'utilities',label:'Utilities',icon:'💡',color:'#E8897A',budget:0,bills:[]},
+  {id:'subscriptions',label:'Subscriptions',icon:'📱',color:'#9B7ED4',budget:0,bills:[]},
+  {id:'savings',label:'Savings',icon:'💰',color:'#6B9E6B',budget:0,bills:[]},
+  {id:'emergency',label:'Emergency Fund',icon:'🛡️',color:'#5A9BC4',budget:0,bills:[]},
+  {id:'business',label:'Cheesecake Business',icon:'🎂',color:'#E8897A',budget:0,bills:[]},
+  {id:'misc',label:'Miscellaneous',icon:'📦',color:'#C9A84C',budget:0,bills:[]},
+];
+
+const ALWAYS_WITH_YOU=[
+  {name:"Tiffany",relation:"Sister",message:"Always had my back. Noe forever by my side. A sister's love is internally eternal. 💜"},
+  {name:"Shirley",relation:"Grandma",message:"She would look at you right now and beam with pride. You are her legacy. 💛"},
+  {name:"Tiffany",relation:"Sister",message:"She is with you in every step you take, every decision you make, every time you keep going. 💜"},
+  {name:"Shirley",relation:"Grandma",message:"The strength you carry every single day — she poured that into you. It is hers and it is yours. 💛"},
+  {name:"Tiffany",relation:"Sister",message:"I'll carry you with every step I take. Always. 💜"},
+  {name:"Shirley",relation:"Grandma",message:"Grandma's love doesn't leave. It just changes form. You feel it every day. 💛"},
+];
+
+const ANCHORS=[
+  {day:'Monday',task:'Set your 3 priorities for the week (5 mins before work)',cat:'work'},
+  {day:'Tuesday',task:'One-on-one moment with each kid after you get home',cat:'kids'},
+  {day:'Wednesday',task:'Date night or intentional couple time in the evening',cat:'me'},
+  {day:'Thursday',task:'YOUR block 3–4:30 PM — protect this every single week',cat:'me'},
+  {day:'Friday',task:'Name one win from the week out loud. Celebrate it.',cat:'work'},
+  {day:'Saturday',task:'Sensory-friendly outing or family activity',cat:'kids'},
+  {day:'Sunday',task:'Meal prep + mental reset before the week hits',cat:'home'},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const S = {
+  screen: 'home',
+  dark: false,
+  schedView: 'mwf',
+  schedules: JSON.parse(JSON.stringify(SCHEDULES)),
+  plannerTab: 'schedule',
+  cleanTab: 'daily',
+  familyTab: 'mom',
+  moreTab: 'shopping',
+  checked: {},
+  weekPlan: {...INIT_PLAN},
+  assigningDay: null,
+  expandedMeal: null,
+  filterTheme: 'All',
+  filterProtein: 'All',
+  shopping: [],
+  shopFilter: 'all',
+  // Wellness
+  waterGlasses: 0,
+  waterGoal: 8,
+  mood: null,
+  moodLog: [],
+  gratitudeEntries: [],
+  gratitudeInput: '',
+  prayerEntries: [],
+  prayerInput: '',
+  // Budget
+  budgetCats: JSON.parse(JSON.stringify(BUDGET_CATS)),
+  expenses: [],
+  income: [],
+  budgetTab: 'overview',
+  expenseForm: {desc:'',amount:'',cat:'groceries'},
+  incomeForm: {desc:'',amount:''},
+  // Memories
+  memories: [
+    {id:'m1',type:'milestone',emoji:'👦🏾',title:"Ja'Kai said a new word",date:'Summer 2025',note:'One of those moments you never forget.'},
+    {id:'m2',type:'trip',emoji:'🌊',title:'Ocean Shores Beach Trip',date:'July 4th Weekend 2026',note:'Fourth of July family beach trip. The whole crew.'},
+    {id:'m3',type:'milestone',emoji:'👑',title:'Started building Family HQ',date:'July 2026',note:'Kisa decided to build something just for her family. That is everything.'},
+  ],
+  memoryInput: {type:'milestone',emoji:'🌟',title:'',date:'',note:''},
+  addingMemory: false,
+  // Seasonal
+  season: (['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Fall','Fall','Winter'])[new Date().getMonth()],
+  affIdx: Math.floor(Math.random()*AFFIRMATIONS.length),
+  savedAffs: [],
+  showAllAffs: false,
+  editingBlock: null,
+  addingBlock: false,
+  pendingCat: 'morning',
+  expandedBlock: null,
+};
+
+const genId = () => Math.random().toString(36).substr(2,9);
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getCurrentBlock() {
+  const now=new Date(),dow=now.getDay(),h=now.getHours(),m=now.getMinutes(),mins=h*60+m;
+  let key='mwf';
+  if(dow===0)key='sunday';else if(dow===6)key='saturday';else if(dow===4||dow===5)key='thfri';
+  const blocks=S.schedules[key]||[];
+  for(let i=0;i<blocks.length;i++){
+    const b=blocks[i],bStart=b.sH*60+b.sM;
+    const bEnd=i+1<blocks.length?blocks[i+1].sH*60+blocks[i+1].sM:bStart+90;
+    if(mins>=bStart&&mins<bEnd)return b;
+  }
+  return null;
+}
+
+function getGreeting(){
+  const h=new Date().getHours();
+  const greetings={
+    morning:['Good Morning, Mama ☀️','Good Morning, Kisa ☀️','Rise & shine, Queen ✨'],
+    afternoon:['Good Afternoon, Mama 💛','Hey Kisa! 👋','Welcome back, Queen 💜'],
+    evening:['Good Evening, Mama 🌙','Hey Kisa, rest up 💜','Welcome Home 💜'],
+    night:['Good Night, Mama 🌙','Rest well, Queen 💜','You did amazing today 💜']
+  };
+  const set = h<12?greetings.morning:h<17?greetings.afternoon:h<21?greetings.evening:greetings.night;
+  return set[Math.floor(Math.random()*set.length)];
+}
+
+function formatDate(){
+  return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+function formatTime(){
+  return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+}
+
+function ring(pct,color,label,size=64){
+  const r=26,cx=size/2,cy=size/2,circumference=2*Math.PI*r;
+  const offset=circumference*(1-pct/100);
+  return `<div class="ring-wrap">
+    <svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <circle class="ring-track" cx="${cx}" cy="${cy}" r="${r}"/>
+      <circle class="ring-fill" cx="${cx}" cy="${cy}" r="${r}"
+        stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+      <text class="ring-pct" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle"
+        style="transform:rotate(90deg);transform-origin:${cx}px ${cy}px;font-size:13px;font-weight:800;fill:var(--text)">${pct}%</text>
+    </svg>
+    <div class="ring-label" style="color:${color};font-weight:700">${label}</div>
+  </div>`;
+}
+
+function addMealIngredients(mealId){
+  const meal=MEALS.find(m=>m.id===mealId);
+  if(!meal)return;
+  const ex=new Set(S.shopping.map(i=>i.text));
+  (meal.ing||[]).filter(i=>!ex.has(i)).forEach(i=>S.shopping.push({id:genId(),text:i,checked:false,cat:'Pantry',meal:meal.name}));
+}
+
+function categorizeShopping(text){
+  const t=text.toLowerCase();
+  if(/chicken|beef|shrimp|fish|salmon|catfish|oxtail|pork|sausage|turkey/.test(t))return'🥩 Meat & Fish';
+  if(/milk|butter|cream|cheddar|cheese|egg|yogurt|gruyere/.test(t))return'🥛 Dairy & Eggs';
+  if(/broccoli|carrot|onion|celery|pepper|lettuce|cabbage|garlic|cucumber|tomato|zucchini|mushroom|bok choy|mandarin|orange|lemon|lime|mango|apple|pear/.test(t))return'🥦 Produce';
+  if(/rice|pasta|macaroni|flour|bread|tortilla|cornmeal|panko|breadcrumb|oat/.test(t))return'🌾 Grains & Bread';
+  if(/frozen|ice cream/.test(t))return'🧊 Frozen';
+  if(/soap|toilet|paper towel|trash|cleaning|detergent/.test(t))return'🏠 Household';
+  return'🛒 Pantry & Other';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function showScreen(id){
+  S.screen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const sc=document.getElementById('screen-'+id);
+  if(sc)sc.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen===id));
+  renderScreen(id);
+}
+
+function renderScreen(id){
+  if(id==='home')renderHome();
+  else if(id==='planner')renderPlanner();
+  else if(id==='family')renderFamily();
+  else if(id==='more')renderMore();
+}
+
+function renderHome(){
+  const dow=new Date().getDay();
+  document.getElementById('greetingText').textContent=getGreeting();
+  document.getElementById('greetingDate').textContent=formatDate();
+  document.getElementById('greetingTime').textContent=formatTime();
+  const cb=getCurrentBlock();
+  if(cb){document.getElementById('rightNowMain').textContent=cb.label;document.getElementById('rightNowTime').textContent=cb.time;document.getElementById('momStatus').textContent=cb.label;}
+  else{document.getElementById('rightNowMain').textContent='No block right now';document.getElementById('rightNowTime').textContent='';document.getElementById('momStatus').textContent='Free time ✨';}
+  document.getElementById('nudgeText').textContent=NUDGES[dow%NUDGES.length];
+  document.getElementById('dadStatus').textContent=(dow===4||dow===5)?'Off today 🙌':'Working';
+  const todayMeal=MEALS.find(m=>m.id===S.weekPlan[WEEK_DAYS[dow===0?6:dow-1]])||MEALS[0];
+  document.getElementById('dinnerName').textContent=todayMeal.name;
+  const dDone=DAILY_TASKS.filter(t=>S.checked[t.id]).length;
+  const wDone=WEEKLY_TASKS.filter(t=>S.checked[t.id]).length;
+  const dpDone=DEEP_TASKS.filter(t=>S.checked[t.id]).length;
+  document.getElementById('progressRings').innerHTML=ring(Math.round((dDone/DAILY_TASKS.length)*100),'#6B9E6B','Daily')+ring(Math.round((wDone/WEEKLY_TASKS.length)*100),'#C9A84C','Weekly')+ring(Math.round((dpDone/DEEP_TASKS.length)*100),'#9B7ED4','Deep Clean');
+  const remaining=S.shopping.filter(i=>!i.checked).length;
+  document.getElementById('shopCount').textContent=`${remaining} item${remaining===1?'':'s'} remaining`;
+  const verse=DAILY_VERSES[dow%DAILY_VERSES.length];
+  const dvEl=document.getElementById('dailyVerse');const drEl=document.getElementById('dailyRef');
+  if(dvEl)dvEl.textContent='"'+verse.verse+'"';if(drEl)drEl.textContent=verse.ref;
+  if(S.memories.length>0){const mem=S.memories[dow%S.memories.length];const me=document.getElementById('memoryEmoji');const mt=document.getElementById('memoryTitle');const md=document.getElementById('memoryDate');if(me)me.textContent=mem.emoji;if(mt)mt.textContent=mem.title;if(md)md.textContent=mem.date;}
+  const wvEl=document.getElementById('waterVal');const mvEl=document.getElementById('moodVal');const miEl=document.getElementById('moodIcon');
+  const moods={Great:'😊',Good:'🙂',Okay:'😐',Low:'😔',Stressed:'😤'};
+  if(wvEl)wvEl.textContent=S.waterGlasses+'/'+S.waterGoal;if(mvEl)mvEl.textContent=S.mood||'--';if(miEl)miEl.textContent=S.mood?moods[S.mood]:'🌸';
+  // Always With You - rotates through Tiffany & Shirley quotes
+  const awIdx=Math.floor((Date.now()/1000/3600/4))%ALWAYS_WITH_YOU.length;
+  const aw=ALWAYS_WITH_YOU[awIdx];
+  const awName=document.getElementById('alwaysName');
+  const awQuote=document.getElementById('alwaysQuote');
+  if(awName)awName.textContent=`${aw.name} · ${aw.relation} 💜`;
+  if(awQuote)awQuote.textContent=aw.message;
+
+  document.body.className=(S.dark?'dark ':'')+S.season.toLowerCase();
+}
+
+function renderPlanner(){
+  document.getElementById('plannerDate').textContent=formatDate();
+
+  // Tab switching handled by events
+  renderScheduleBlocks();
+  renderMealPlan();
+  renderClean();
+}
+
+function renderScheduleBlocks(){
+  const el=document.getElementById('schedBlocks');
+  if(!el)return;
+  const blocks=S.schedules[S.schedView]||[];
+  const cb=getCurrentBlock();
+  const dow=new Date().getDay();
+  const viewMatchesDay=v=>(v==='mwf'&&dow>=1&&dow<=3)||(v==='thfri'&&(dow===4||dow===5))||(v==='saturday'&&dow===6)||(v==='sunday'&&dow===0);
+  el.innerHTML=blocks.map(b=>{
+    const cat=CAT[b.cat]||CAT.home;
+    const isCur=cb&&cb.id===b.id&&viewMatchesDay(S.schedView);
+    const isOpen=S.expandedBlock===`${S.schedView}-${b.id}`;
+    return `<div class="sched-block" style="border-left-color:${cat.color};background:${isCur?cat.bg:'var(--card)'};box-shadow:${isCur?`0 4px 16px ${cat.color}40`:'0 1px 6px var(--shadow2)'}">
+      <div class="sched-inner" data-expand="${S.schedView}-${b.id}" style="cursor:pointer">
+        <div class="sched-time">${b.time}${isCur?`<br><span class="sched-now">● NOW</span>`:''}</div>
+        <div style="flex:1">
+          <div class="sched-label">${b.label}</div>
+          <span class="sched-tag" style="background:${cat.bg};color:${cat.text}">${cat.label}</span>
+        </div>
+        <button class="edit-block-btn" data-block='${JSON.stringify(b)}' style="font-size:12px;color:var(--lavenderText);font-weight:700;padding:4px 10px;background:var(--lavender);border-radius:20px;margin-right:4px">Edit</button>
+        <button class="del-block-btn" data-id="${b.id}" data-view="${S.schedView}" style="font-size:12px;color:var(--coral);padding:4px 8px">✕</button>
+      </div>
+      ${isOpen&&b.note?`<div style="padding:0 16px 12px 16px;font-size:13px;color:var(--text2);line-height:1.6;background:${cat.bg}">${b.note}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderMealPlan(){
+  const el=document.getElementById('mealPlanList');
+  if(!el)return;
+  el.innerHTML=WEEK_DAYS.map(day=>{
+    const meal=MEALS.find(m=>m.id===S.weekPlan[day]);
+    const isAssigning=S.assigningDay===day;
+    return `<div class="meal-card">
+      <div class="meal-card-inner">
+        <div class="meal-dot" style="background:var(--lavenderD)"></div>
+        <div class="meal-day">${day}</div>
+        <div class="meal-name">${meal?meal.name:'No meal planned'}</div>
+        <button class="swap-meal-btn" data-day="${day}" class="meal-swap" style="font-size:12px;color:var(--lavenderText);font-weight:700;padding:5px 12px;background:var(--lavender);border-radius:20px;flex-shrink:0">${isAssigning?'Close':'Swap'}</button>
+      </div>
+      ${isAssigning?`<div style="padding:0 14px 14px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text3);margin:10px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:1px">Pick a meal for ${day}</div>
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto">
+          ${MEALS.map(m=>`<button class="pick-meal-btn" data-day="${day}" data-id="${m.id}" style="background:${S.weekPlan[day]===m.id?'var(--lavender)':'var(--cream2)'};border:1.5px solid ${S.weekPlan[day]===m.id?'var(--lavenderD)':'var(--border)'};border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer">
+            <div style="font-size:13px;font-weight:700;color:var(--text)">${m.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${m.theme} · Prep ${m.prep}min · Cook ${m.cook}min</div>
+          </button>`).join('')}
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderClean(){
+  const el=document.getElementById('cleanContent');
+  if(!el)return;
+  const tasks=S.cleanTab==='daily'?DAILY_TASKS:S.cleanTab==='weekly'?WEEKLY_TASKS:DEEP_TASKS;
+  const total=tasks.length,done=tasks.filter(t=>S.checked[t.id]).length;
+  el.innerHTML=`
+    <div style="background:var(--lavender);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:700;color:var(--text)">${done} of ${total} done</span>
+        <span style="font-size:13px;font-weight:800;color:var(--lavenderText)">${Math.round((done/total)*100)}%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.round((done/total)*100)}%"></div></div>
+    </div>
+    ${tasks.map(t=>`
+      <div class="check-item ${S.checked[t.id]?'done':''}" data-checkid="${t.id}">
+        <div class="check-box ${S.checked[t.id]?'done':''}">${S.checked[t.id]?'✓':''}</div>
+        <div style="flex:1">
+          <div class="check-label">${t.task}</div>
+          <div class="check-sub">${t.day?t.day+' · ':''} ${t.sub||t.freq||''}</div>
+        </div>
+        ${S.checked[t.id]?'<span style="font-size:16px">✨</span>':''}
+      </div>
+    `).join('')}
+    <button id="resetCleanBtn" style="width:100%;padding:12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);color:var(--text3);font-size:13px;font-weight:600;margin-top:8px">Reset</button>
+  `;
+}
+
+function renderFamily(){
+  const el=document.getElementById('familyContent');
+  if(!el)return;
+  const profiles={
+    mom:{avatar:'👩🏾',name:'Rikkisa',role:'Operations Manager · Mom · Queen 👑',sections:[
+      {title:'Work',items:['Operations Manager at Flagship Inc.','Leaves for work at 5:20 AM','Back home around 3:00 PM','Off Thu & Fri: No — works full week']},
+      {title:'Goals',items:['Director of Dining Services role','Regional oversight — Pacific Northwest','Career transition in progress 💪']},
+      {title:'Self-Care',items:['Saturday 1–3 PM is YOUR block — non-negotiable','8:00–9:00 PM daily YOU time','Memorial tattoo for Shirley planned']},
+    ]},
+    husband:{avatar:'👨🏾',name:'Husband',role:'Partner · Off Thursdays & Fridays',sections:[
+      {title:'Schedule',items:['Works Monday, Tuesday, Wednesday','OFF Thursday & Friday','Handles morning kid routine when home']},
+      {title:"Honey-Do List",items:['Add items here as needed ✏️']},
+      {title:'Date Nights',items:['Wednesday evenings — intentional couple time','Adult time Saturday 7:30–9:30 PM']},
+    ]},
+    jakai:{avatar:'👦🏾',name:"Ja'Kai",role:'Your son · Autism · AAC · Summer break',sections:[
+      {title:'Safe Foods',items:["Pizza ✓","Chicken nuggets ✓","Fries ✓","Mandarin oranges ✓","Mac & cheese ✓","Plain rice ✓","Fried rice ✓ (familiar texture)"]},
+      {title:'Sensory Supports',items:['Noise-canceling headphones for outings','Separate plate from family meal','No pressure to try new foods — exposure only','Control over his environment is key','Enclosed spaces feel regulating (forts, caves)']},
+      {title:'Palate Expansion Strategy',items:['Safe food always on his plate first','New food on a SEPARATE plate nearby — not touching his','Goal: seeing and smelling it. Eating comes way later.','New sauce on familiar food = lowest pressure win','Celebrate ANY interaction with new food']},
+      {title:'Therapy & Support',items:['Speech therapy — Access Speech & Language, Renton','AAC communication support','IEP services through inclusive preschool','DDA enrollment — reinstate if lapsed']},
+      {title:'Milestones',items:['Add milestones here as they happen 💛']},
+    ]},
+    daughter:{avatar:'👧🏾',name:'Daughter',role:'Your girl · Summer break',sections:[
+      {title:'Eats',items:['Eats pretty much everything ✓','No known restrictions']},
+      {title:'Schedule',items:['Summer: home during the day','School year: standard school schedule']},
+      {title:'Milestones',items:['Add milestones here 💜']},
+    ]},
+  };
+  const p=profiles[S.familyTab];
+  el.innerHTML=`
+    <div class="profile-hero">
+      <div class="profile-avatar">${p.avatar}</div>
+      <div><div class="profile-name">${p.name}</div><div class="profile-role">${p.role}</div></div>
+    </div>
+    ${p.sections.map(s=>`
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-size:13px;font-weight:800;color:var(--lavenderText);margin-bottom:12px">${s.title}</div>
+        ${s.items.map(item=>`
+          <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+            <span style="color:var(--lavenderD);font-size:14px;margin-top:1px">•</span>
+            <span style="font-size:14px;color:var(--text2);line-height:1.5">${item}</span>
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderMore(){
+  const el=document.getElementById('moreContent');
+  if(!el)return;
+  if(S.moreTab==='shopping')renderShopping(el);
+  else if(S.moreTab==='affirmations')renderAffirmations(el);
+  else if(S.moreTab==='anchors')renderAnchors(el);
+  else if(S.moreTab==='meals')renderMealCatalog(el);
+  else if(S.moreTab==='wellness')renderWellness(el);
+  else if(S.moreTab==='budget')renderBudget(el);
+  else if(S.moreTab==='memories')renderMemories(el);
+  else if(S.moreTab==='prayer')renderPrayer(el);
+}
+
+function renderWellness(el){
+  const moods=[{e:'😊',l:'Great'},{e:'🙂',l:'Good'},{e:'😐',l:'Okay'},{e:'😔',l:'Low'},{e:'😤',l:'Stressed'}];
+  el.innerHTML=`
+    <div class="section-label">Water Intake 💧</div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:15px;font-weight:700;color:var(--text)">${S.waterGlasses} of ${S.waterGoal} glasses</span>
+        <span style="font-size:13px;color:var(--powderD);font-weight:700">${Math.round((S.waterGlasses/S.waterGoal)*100)}%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,Math.round((S.waterGlasses/S.waterGoal)*100))}%;background:linear-gradient(90deg,var(--powderD),var(--lavenderText))"></div></div>
+      <div class="water-grid" style="margin-top:14px">
+        ${Array(S.waterGoal).fill(0).map((_,i)=>`
+          <div class="water-drop ${i<S.waterGlasses?'filled':''}" data-drop="${i}">💧</div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="addWaterBtn" style="flex:1;padding:10px;border-radius:var(--radius-xs);background:var(--powder);color:var(--powderD);font-size:13px;font-weight:700">+ Add Glass</button>
+        <button id="resetWaterBtn" style="padding:10px 16px;border-radius:var(--radius-xs);border:1.5px solid var(--border);color:var(--text3);font-size:13px;font-weight:600">Reset</button>
+      </div>
+    </div>
+
+    <div class="section-label">Today's Mood 🌸</div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="mood-grid">
+        ${moods.map(m=>`
+          <div class="mood-btn ${S.mood===m.l?'selected':''}" data-mood="${m.l}">
+            <div class="mood-emoji">${m.e}</div>
+            <div class="mood-label">${m.l}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${S.mood?`<div style="text-align:center;font-size:13px;color:var(--text2);margin-top:8px">Feeling <strong>${S.mood}</strong> today 💜</div>`:''}
+    </div>
+
+    <div class="section-label">Gratitude Journal 🙏</div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <input class="form-input" id="gratitudeInput" placeholder="What are you grateful for today?" style="flex:1;padding:10px 12px;font-size:13px" value="${S.gratitudeInput}"/>
+        <button id="addGratitudeBtn" style="padding:10px 16px;border-radius:var(--radius-xs);background:var(--lavenderText);color:white;font-size:13px;font-weight:700">Add</button>
+      </div>
+      ${S.gratitudeEntries.length===0?`<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">Add your first gratitude entry above 🌸</div>`:''}
+      ${S.gratitudeEntries.slice(0,5).map((e,i)=>`
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:16px">✨</span>
+          <div style="flex:1;font-size:13px;color:var(--text2);line-height:1.5">${e.text}</div>
+          <div style="font-size:10px;color:var(--text3);white-space:nowrap">${e.date}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-label">Self-Care Reminders 💅</div>
+    <div class="card" style="margin-bottom:14px">
+      ${['Drink water before coffee ☕','Take your vitamins 💊','5 mins of quiet before bed 🌙','Step outside for fresh air 🌿','Text someone who fills your cup 💜','Saturday 1-3 PM is YOURS — protect it 👑'].map(r=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:18px">•</span>
+          <span style="font-size:13px;color:var(--text2)">${r}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderBudget(el){
+  const totalBudget=S.budgetCats.reduce((a,c)=>a+c.budget,0);
+  const totalSpent=S.expenses.reduce((a,e)=>a+e.amount,0);
+  const totalIncome=S.income.reduce((a,e)=>a+e.amount,0);
+  const pct=totalBudget>0?Math.min(100,Math.round((totalSpent/totalBudget)*100)):0;
+
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+      <div class="stat-card"><div class="stat-num" style="color:var(--sageD)">$${totalIncome.toFixed(0)}</div><div class="stat-label">Income</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--coral)">$${totalSpent.toFixed(0)}</div><div class="stat-label">Spent</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--lavenderText)">$${Math.max(0,totalIncome-totalSpent).toFixed(0)}</div><div class="stat-label">Remaining</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:14px;background:var(--cream2);border-radius:var(--radius-sm);padding:4px">
+      ${[['overview','Overview'],['add','Add'],['income','Income'],['settings','Budgets']].map(([id,l])=>`
+        <button class="pill-tab ${S.budgetTab===id?'active':''}" data-btab="${id}" style="padding:7px 4px;font-size:11px">${l}</button>
+      `).join('')}
+    </div>
+
+    ${S.budgetTab==='overview'?`
+      ${S.budgetCats.map(cat=>{
+        const spent=S.expenses.filter(e=>e.cat===cat.id).reduce((a,e)=>a+e.amount,0);
+        const pct=cat.budget>0?Math.min(100,Math.round((spent/cat.budget)*100)):0;
+        const over=cat.budget>0&&spent>cat.budget;
+        return `<div class="card card-sm" style="margin-bottom:8px;border-left:3px solid ${cat.color}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">${cat.icon}</span>
+              <span style="font-size:13px;font-weight:700;color:var(--text)">${cat.label}</span>
+            </div>
+            <div>
+              <span style="font-size:13px;font-weight:800;color:${over?'var(--coral)':'var(--text)'}">$${spent.toFixed(0)}</span>
+              ${cat.budget>0?`<span style="font-size:11px;color:var(--text3)">/$${cat.budget}</span>`:'<span style="font-size:11px;color:var(--text3)"> no budget set</span>'}
+            </div>
+          </div>
+          ${cat.budget>0?`<div class="budget-bar"><div class="budget-fill" style="width:${pct}%;background:${over?'var(--coral)':cat.color}"></div></div>`:''}
+          ${over?`<div style="font-size:11px;color:var(--coral);margin-top:4px;font-weight:700">⚠️ Over by $${(spent-cat.budget).toFixed(0)}</div>`:''}
+        </div>`;
+      }).join('')}
+      ${S.expenses.length>0?`
+        <div class="section-label" style="margin-top:16px">Recent Expenses</div>
+        ${S.expenses.slice(0,5).map(exp=>{
+          const cat=S.budgetCats.find(c=>c.id===exp.cat);
+          return `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:20px">${cat?.icon||'📦'}</span>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${exp.desc}</div><div style="font-size:11px;color:var(--text3)">${exp.date}</div></div>
+            <span style="font-size:14px;font-weight:700;color:var(--coral)">-$${exp.amount.toFixed(2)}</span>
+          </div>`;
+        }).join('')}
+      `:''}
+    `:''}
+
+    ${S.budgetTab==='add'?`
+      <div class="card">
+        <div class="form-label">Description</div>
+        <input class="form-input" id="expDesc" placeholder="What was it?" value="${S.expenseForm.desc}"/>
+        <div class="form-label">Amount ($)</div>
+        <input class="form-input" id="expAmount" type="number" placeholder="0.00" value="${S.expenseForm.amount}"/>
+        <div class="form-label">Category</div>
+        <select class="form-input" id="expCat" style="margin-bottom:0">
+          ${S.budgetCats.map(c=>`<option value="${c.id}" ${S.expenseForm.cat===c.id?'selected':''}>${c.icon} ${c.label}</option>`).join('')}
+        </select>
+        <button id="saveExpenseBtn" class="form-btn primary" style="margin-top:16px">Log Expense</button>
+      </div>
+    `:''}
+
+    ${S.budgetTab==='income'?`
+      <div class="card" style="margin-bottom:14px">
+        <div class="form-label">Income Description</div>
+        <input class="form-input" id="incDesc" placeholder="e.g. Paycheck, Cheesecake sale..." value="${S.incomeForm.desc}"/>
+        <div class="form-label">Amount ($)</div>
+        <input class="form-input" id="incAmount" type="number" placeholder="0.00" value="${S.incomeForm.amount}"/>
+        <button id="saveIncomeBtn" class="form-btn primary" style="margin-top:16px">Add Income</button>
+      </div>
+      ${S.income.length>0?`
+        <div class="section-label">Income Log</div>
+        ${S.income.map((inc,i)=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:20px">💰</span>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${inc.desc}</div><div style="font-size:11px;color:var(--text3)">${inc.date}</div></div>
+            <span style="font-size:14px;font-weight:700;color:var(--sageD)">+$${inc.amount.toFixed(2)}</span>
+          </div>
+        `).join('')}
+      `:''}
+    `:''}
+
+    ${S.budgetTab==='settings'?`
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.6">Set your monthly budget for each category. Tap the amount to edit.</p>
+      ${S.budgetCats.map((cat,i)=>`
+        <div class="card card-sm" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;border-left:3px solid ${cat.color}">
+          <span style="font-size:20px">${cat.icon}</span>
+          <div style="flex:1;font-size:13px;font-weight:700;color:var(--text)">${cat.label}</div>
+          <input type="number" class="budget-input" data-catidx="${i}" value="${cat.budget}" placeholder="0"
+            style="width:80px;background:var(--cream2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:6px 10px;text-align:right"/>
+        </div>
+      `).join('')}
+    `:''}
+  `;
+}
+
+function renderMemories(el){
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:700;color:var(--text)">Family Memories ✨</div>
+      <button id="addMemoryBtn" style="padding:8px 16px;border-radius:50px;background:var(--lavenderText);color:white;font-size:13px;font-weight:700">+ Add</button>
+    </div>
+
+    ${S.addingMemory?`
+      <div class="card" style="margin-bottom:16px;border:2px solid var(--lavenderD)">
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">New Memory</div>
+        <div class="form-label">Emoji</div>
+        <input class="form-input" id="memEmoji" placeholder="e.g. 🌊" value="${S.memoryInput.emoji}" style="font-size:20px;width:80px"/>
+        <div class="form-label">Title</div>
+        <input class="form-input" id="memTitle" placeholder="What happened?" value="${S.memoryInput.title}"/>
+        <div class="form-label">Date</div>
+        <input class="form-input" id="memDate" placeholder="e.g. Summer 2026" value="${S.memoryInput.date}"/>
+        <div class="form-label">Note</div>
+        <textarea class="form-input" id="memNote" rows="3" placeholder="Tell the story...">${S.memoryInput.note}</textarea>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button id="saveMemoryBtn" class="form-btn primary" style="margin-top:0;flex:2">Save Memory</button>
+          <button id="cancelMemoryBtn" class="form-btn cancel" style="margin-top:0;flex:1">Cancel</button>
+        </div>
+      </div>
+    `:''}
+
+    <!-- Honor section -->
+    <div class="section-label">Always With You 💜</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      <div class="always-card">
+        <div class="always-icon">💜</div>
+        <div class="always-text">
+          <div class="always-name">Tiffany · Sister</div>
+          <div class="always-quote">"Always had my back. Noe forever by my side. I'll carry you with every step I take. A sister's love is internally eternal."</div>
+        </div>
+      </div>
+      <div class="always-card" style="border-left-color:var(--gold)">
+        <div class="always-icon">💛</div>
+        <div class="always-text">
+          <div class="always-name" style="color:var(--gold)">Shirley · Grandma</div>
+          <div class="always-quote">She poured her strength into you. You carry her with you every single day. 💛</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Family Timeline</div>
+    ${S.memories.map((m,i)=>`
+      <div class="memory-card">
+        <div class="memory-emoji">${m.emoji}</div>
+        <div style="flex:1">
+          <div class="memory-title">${m.title}</div>
+          <div class="memory-date">${m.date}</div>
+          ${m.note?`<div class="memory-note">${m.note}</div>`:''}
+        </div>
+        <button class="del-memory-btn" data-idx="${i}" style="color:var(--text3);font-size:14px;padding:4px 8px;flex-shrink:0">✕</button>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderPrayer(el){
+  const verse=DAILY_VERSES[new Date().getDay()%DAILY_VERSES.length];
+  el.innerHTML=`
+    <!-- Daily Verse -->
+    <div class="prayer-card" style="margin-bottom:16px">
+      <div style="font-size:11px;font-weight:700;opacity:0.7;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">📖 Today's Verse</div>
+      <div class="prayer-verse">"${verse.verse}"</div>
+      <div class="prayer-ref">${verse.ref}</div>
+    </div>
+
+    <!-- Prayer Journal -->
+    <div class="section-label">Prayer Journal 🙏</div>
+    <div class="card" style="margin-bottom:14px">
+      <textarea class="form-input" id="prayerInput" rows="4" placeholder="Write your prayer, intention, or gratitude here..." style="margin-bottom:10px">${S.prayerInput}</textarea>
+      <button id="savePrayerBtn" style="width:100%;padding:12px;border-radius:var(--radius-sm);background:linear-gradient(135deg,#2A4A2A,#4A6B4A);color:white;font-size:14px;font-weight:700">Save to Journal 🙏</button>
+    </div>
+
+    ${S.prayerEntries.length>0?`
+      <div class="section-label">Journal Entries</div>
+      ${S.prayerEntries.map((e,i)=>`
+        <div class="card card-sm" style="margin-bottom:8px;border-left:3px solid var(--sageD)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600">${e.date}</div>
+          <div style="font-size:14px;color:var(--text2);line-height:1.6">${e.text}</div>
+        </div>
+      `).join('')}
+    `:''}
+
+    <!-- Intentions -->
+    <div class="section-label">Daily Intentions 🌸</div>
+    <div class="card">
+      ${['Start the day with gratitude','Be present with my children','Speak kindly to myself today','Trust the process','Protect my peace','Tiffany and Shirley are always with me 💜'].map(i=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:14px;color:var(--sageD)">🌿</span>
+          <span style="font-size:13px;color:var(--text2)">${i}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderShopping(el){
+  const displayed=S.shopFilter==='all'?S.shopping:S.shopFilter==='remaining'?S.shopping.filter(i=>!i.checked):S.shopping.filter(i=>i.checked);
+  const bycat={};
+  displayed.forEach(i=>{const c=categorizeShopping(i.text);if(!bycat[c])bycat[c]=[];bycat[c].push(i);});
+  const total=S.shopping.length,done=S.shopping.filter(i=>i.checked).length;
+  el.innerHTML=`
+    <div class="card card-sm" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:700;color:var(--text)">${done} of ${total} items</span>
+        <span style="font-size:13px;color:var(--text3)">${total===0?'Add items below':done===total&&total>0?'✅ All done!':''}</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${total===0?0:Math.round((done/total)*100)}%"></div></div>
+    </div>
+    <div class="input-row">
+      <input class="form-input" id="shopInput" placeholder="Add item..." value=""/>
+      <button class="add-btn-sm" id="shopAddBtn">Add</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      ${[['all','All'],['remaining','Remaining'],['checked','Got it']].map(([v,l])=>`
+        <button class="pill-tab ${S.shopFilter===v?'active':''}" data-sfilter="${v}" style="flex:1;padding:7px 4px;font-size:12px">${l}</button>
+      `).join('')}
+      ${done>0?`<button id="clearCheckedBtn" style="padding:7px 12px;border-radius:50px;border:1.5px solid var(--coral);color:var(--coral);font-size:12px;font-weight:700">Clear ✓</button>`:''}
+    </div>
+    ${Object.keys(bycat).length===0?`
+      <div style="text-align:center;padding:40px 20px;color:var(--text3)">
+        <div style="font-size:40px;margin-bottom:12px">🛒</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">List is empty</div>
+        <div style="font-size:13px;line-height:1.6">Go to Planner → Meals → tap "Add This Week's Ingredients"</div>
+      </div>
+    `:''}
+    ${Object.entries(bycat).map(([cat,items])=>`
+      <div class="shop-category">${cat}</div>
+      ${items.map(item=>`
+        <div class="shop-item ${item.checked?'done':''}" data-shopcheck="${item.id}">
+          <div class="shop-check ${item.checked?'done':''}">${item.checked?'<span style="color:white;font-size:12px;font-weight:900">✓</span>':''}</div>
+          <div class="shop-label">${item.text}</div>
+          <button class="shop-del-btn" data-shopdel="${item.id}" style="color:var(--text3);font-size:14px;padding:4px 8px">✕</button>
+        </div>
+      `).join('')}
+    `).join('')}
+  `;
+}
+
+function renderAffirmations(el){
+  const aff=AFFIRMATIONS[S.affIdx];
+  el.innerHTML=`
+    <div class="aff-hero">
+      <div class="aff-emoji">💜</div>
+      <div class="aff-text">"${aff}"</div>
+      <div class="aff-actions">
+        <button class="aff-btn primary" id="affNextBtn">Next ✨</button>
+        <button class="aff-btn secondary" id="affSaveBtn">Save 💜</button>
+      </div>
+    </div>
+    <div class="card card-sm" style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div style="font-size:28px">🔔</div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">Daily affirmations</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">8 AM · 12 PM · 3 PM · 6 PM · 8 PM</div>
+      </div>
+    </div>
+    ${S.savedAffs.length>0?`
+      <div class="section-label">Saved 💜</div>
+      ${S.savedAffs.map((a,i)=>`
+        <div class="card card-sm" style="margin-bottom:8px;border-left:3px solid var(--coral)">
+          <div style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:8px">"${a}"</div>
+          <button class="remove-saved-btn" data-idx="${i}" style="font-size:12px;color:var(--text3)">Remove</button>
+        </div>
+      `).join('')}
+    `:''}
+    <button id="toggleAllAffsBtn" style="width:100%;padding:12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);color:var(--text3);font-size:13px;font-weight:600;margin-top:4px">
+      ${S.showAllAffs?'Hide':'Browse All Affirmations'} (${AFFIRMATIONS.length})
+    </button>
+    ${S.showAllAffs?AFFIRMATIONS.map(a=>`
+      <div class="card card-sm" style="margin-bottom:8px;margin-top:8px">
+        <div style="font-size:13px;color:var(--text2);line-height:1.6">"${a}"</div>
+      </div>
+    `).join(''):''}
+  `;
+}
+
+function renderAnchors(el){
+  el.innerHTML=`
+    <p style="font-size:13px;color:var(--text3);margin-bottom:16px;line-height:1.6">One intentional thing per day. These keep every part of your life from slipping.</p>
+    ${ANCHORS.map(a=>{
+      const cat=CAT[a.cat]||CAT.home;
+      return `<div class="card card-sm" style="margin-bottom:8px;border-left:3px solid ${cat.color}">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="min-width:76px">
+            <div style="font-size:13px;font-weight:800;color:var(--text)">${a.day}</div>
+            <span style="font-size:10px;font-weight:700;color:${cat.text};background:${cat.bg};padding:2px 8px;border-radius:20px;display:inline-block;margin-top:3px">${cat.label}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;padding-top:2px">${a.task}</div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function renderMealCatalog(el){
+  const themes=['All',...new Set(MEALS.map(m=>m.theme))];
+  const filtered=MEALS.filter(m=>S.filterTheme==='All'||m.theme===S.filterTheme);
+  el.innerHTML=`
+    <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px">
+      ${themes.map(t=>`<button class="pill-tab ${S.filterTheme===t?'active':''}" data-mfilter="${t}" style="flex-shrink:0;padding:7px 14px;font-size:12px">${t}</button>`).join('')}
+    </div>
+    ${filtered.map(m=>{
+      const isOpen=S.expandedMeal===m.id;
+      return `<div class="meal-card" style="margin-bottom:8px">
+        <div class="meal-card-inner" data-expmeal="${m.id}" style="cursor:pointer">
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700;color:var(--text)">${m.name}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">${m.theme} · Prep ${m.prep}min · Cook ${m.cook}min</div>
+          </div>
+          <button class="add-meal-btn" data-mealid="${m.id}" style="font-size:12px;color:var(--sageD);font-weight:700;padding:5px 12px;background:var(--sage);border-radius:20px;flex-shrink:0;margin-right:8px">🛒</button>
+          <span style="font-size:16px;color:var(--text3)">${isOpen?'▲':'▼'}</span>
+        </div>
+        ${isOpen?`<div style="padding:0 16px 16px">
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:10px;line-height:1.4">🧒 Ja'Kai: ${m.jakai}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${(m.ing||[]).map(i=>`<span style="font-size:12px;background:var(--cream2);color:var(--text2);padding:4px 12px;border-radius:20px;border:1px solid var(--border)">${i}</span>`).join('')}
+          </div>
+        </div>`:''}
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function renderEditModal(){
+  const item=S.editingBlock;
+  document.getElementById('editModalTitle').textContent=item?'Edit Block':'Add Block';
+  document.getElementById('eTime').value=item?.time||'';
+  document.getElementById('eStartH').value=item?.sH||8;
+  document.getElementById('eStartM').value=item?.sM||0;
+  document.getElementById('eLabel').value=item?.label||'';
+  document.getElementById('eNote').value=item?.note||'';
+  const currentCat=item?.cat||S.pendingCat||'morning';
+  S.pendingCat=currentCat;
+  document.getElementById('catPills').innerHTML=Object.entries(CAT).map(([k,v])=>`
+    <button class="cat-pill ${k===currentCat?'selected':''}" data-catpick="${k}"
+      style="background:${k===currentCat?v.bg:'var(--cream2)'};color:${k===currentCat?v.text:'var(--text3)'};border-color:${k===currentCat?v.color:'transparent'}"
+    >${v.label}</button>
+  `).join('');
+  document.getElementById('editModal').style.display='flex';
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+  // Nav
+  const navItem=e.target.closest('.nav-item');
+  if(navItem&&navItem.dataset.screen){showScreen(navItem.dataset.screen);return;}
+
+  // Dark toggle
+  if(e.target.id==='darkToggle'){
+    S.dark=!S.dark;
+    document.body.classList.toggle('dark',S.dark);
+    e.target.textContent=S.dark?'🌙':'☀️';
+    return;
+  }
+
+  // Shopping summary on home -> go to shopping
+  if(e.target.closest('#shoppingSummary')){showScreen('more');S.moreTab='shopping';renderMore();return;}
+  if(e.target.closest('#rightNowCard')){showScreen('planner');return;}
+  if(e.target.closest('#dinnerCard')){showScreen('more');S.moreTab='meals';renderMore();return;}
+
+  // Lift me up (no button on new design, nudge card acts as affirmation trigger)
+  if(e.target.closest('#nudgeCard')){
+    S.affIdx=Math.floor(Math.random()*AFFIRMATIONS.length);
+    document.getElementById('popupAffText').textContent=AFFIRMATIONS[S.affIdx];
+    document.getElementById('affPopup').style.display='flex';
+    return;
+  }
+  if(e.target.id==='closeAffPopup'){document.getElementById('affPopup').style.display='none';return;}
+
+  // Planner tabs
+  const ptab=e.target.closest('[data-ptab]');
+  if(ptab){
+    S.plannerTab=ptab.dataset.ptab;
+    document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('active',b.dataset.ptab===S.plannerTab));
+    document.getElementById('ptab-schedule').style.display=S.plannerTab==='schedule'?'block':'none';
+    document.getElementById('ptab-meals').style.display=S.plannerTab==='meals'?'block':'none';
+    document.getElementById('ptab-clean').style.display=S.plannerTab==='clean'?'block':'none';
+    return;
+  }
+
+  // Schedule view tabs
+  const sview=e.target.closest('[data-sview]');
+  if(sview){
+    S.schedView=sview.dataset.sview;S.expandedBlock=null;
+    document.querySelectorAll('[data-sview]').forEach(b=>b.classList.toggle('active',b.dataset.sview===S.schedView));
+    renderScheduleBlocks();return;
+  }
+
+  // Schedule block expand
+  const expand=e.target.closest('[data-expand]');
+  if(expand&&!e.target.closest('.edit-block-btn')&&!e.target.closest('.del-block-btn')){
+    const k=expand.dataset.expand;
+    S.expandedBlock=S.expandedBlock===k?null:k;
+    renderScheduleBlocks();return;
+  }
+
+  // Edit block
+  const editBtn=e.target.closest('.edit-block-btn');
+  if(editBtn){
+    try{S.editingBlock=JSON.parse(editBtn.dataset.block);S.addingBlock=false;renderEditModal();}catch(err){}
+    return;
+  }
+
+  // Delete block
+  const delBtn=e.target.closest('.del-block-btn');
+  if(delBtn){
+    const id=parseInt(delBtn.dataset.id),v=delBtn.dataset.view;
+    S.schedules[v]=S.schedules[v].filter(b=>b.id!==id);
+    renderScheduleBlocks();return;
+  }
+
+  // Add block
+  if(e.target.id==='addBlockBtn'){S.editingBlock=null;S.addingBlock=true;S.pendingCat='morning';renderEditModal();return;}
+
+  // Modal save/cancel
+  if(e.target.id==='cancelBlockBtn'){document.getElementById('editModal').style.display='none';S.editingBlock=null;S.addingBlock=false;return;}
+  if(e.target.id==='saveBlockBtn'){
+    const time=document.getElementById('eTime').value;
+    const sH=parseInt(document.getElementById('eStartH').value)||0;
+    const sM=parseInt(document.getElementById('eStartM').value)||0;
+    const label=document.getElementById('eLabel').value;
+    const note=document.getElementById('eNote').value;
+    const cat=S.pendingCat||'morning';
+    if(!label.trim())return;
+    if(S.editingBlock){
+      S.schedules[S.schedView]=S.schedules[S.schedView].map(b=>b.id===S.editingBlock.id?{...b,time,sH,sM,label,note,cat}:b);
+    } else {
+      S.schedules[S.schedView].push({id:genId(),time,sH,sM,label,note,cat});
+    }
+    document.getElementById('editModal').style.display='none';
+    S.editingBlock=null;S.addingBlock=false;
+    renderScheduleBlocks();return;
+  }
+
+  // Cat pick in modal
+  const catPick=e.target.closest('[data-catpick]');
+  if(catPick){
+    S.pendingCat=catPick.dataset.catpick;
+    if(S.editingBlock)S.editingBlock={...S.editingBlock,cat:S.pendingCat};
+    document.querySelectorAll('[data-catpick]').forEach(b=>{
+      const k=b.dataset.catpick,v=CAT[k];
+      const sel=k===S.pendingCat;
+      b.style.background=sel?v.bg:'var(--cream2)';
+      b.style.color=sel?v.text:'var(--text3)';
+      b.style.borderColor=sel?v.color:'transparent';
+    });
+    return;
+  }
+
+  // Meal plan swap
+  const swapBtn=e.target.closest('.swap-meal-btn');
+  if(swapBtn){S.assigningDay=S.assigningDay===swapBtn.dataset.day?null:swapBtn.dataset.day;renderMealPlan();return;}
+
+  // Pick meal
+  const pickBtn=e.target.closest('.pick-meal-btn');
+  if(pickBtn){S.weekPlan[pickBtn.dataset.day]=pickBtn.dataset.id;S.assigningDay=null;renderMealPlan();renderHome();return;}
+
+  // Add all meals to shopping
+  if(e.target.id==='addAllShopBtn'){
+    const ids=[...new Set(Object.values(S.weekPlan))];
+    ids.forEach(id=>addMealIngredients(id));
+    renderHome();return;
+  }
+
+  // Clean tabs
+  const ctab=e.target.closest('[data-ctab]');
+  if(ctab){
+    S.cleanTab=ctab.dataset.ctab;
+    document.querySelectorAll('[data-ctab]').forEach(b=>b.classList.toggle('active',b.dataset.ctab===S.cleanTab));
+    renderClean();return;
+  }
+
+  // Check item
+  const checkItem=e.target.closest('[data-checkid]');
+  if(checkItem){S.checked[checkItem.dataset.checkid]=!S.checked[checkItem.dataset.checkid];renderClean();renderHome();return;}
+
+  // Reset clean
+  if(e.target.id==='resetCleanBtn'){
+    const tasks=S.cleanTab==='daily'?DAILY_TASKS:S.cleanTab==='weekly'?WEEKLY_TASKS:DEEP_TASKS;
+    tasks.forEach(t=>delete S.checked[t.id]);renderClean();renderHome();return;
+  }
+
+  // Family tabs
+  const ftab=e.target.closest('[data-ftab]');
+  if(ftab){
+    S.familyTab=ftab.dataset.ftab;
+    document.querySelectorAll('[data-ftab]').forEach(b=>b.classList.toggle('active',b.dataset.ftab===S.familyTab));
+    renderFamily();return;
+  }
+
+  // More tabs
+  const mtab=e.target.closest('[data-mtab]');
+  if(mtab){
+    S.moreTab=mtab.dataset.mtab;
+    document.querySelectorAll('[data-mtab]').forEach(b=>b.classList.toggle('active',b.dataset.mtab===S.moreTab));
+    renderMore();return;
+  }
+
+  // Shopping
+  const shopCheck=e.target.closest('[data-shopcheck]');
+  if(shopCheck){const item=S.shopping.find(i=>i.id===shopCheck.dataset.shopcheck);if(item)item.checked=!item.checked;renderMore();renderHome();return;}
+
+  const shopDel=e.target.closest('[data-shopdel]');
+  if(shopDel){S.shopping=S.shopping.filter(i=>i.id!==shopDel.dataset.shopdel);renderMore();renderHome();return;}
+
+  const sfilter=e.target.closest('[data-sfilter]');
+  if(sfilter){S.shopFilter=sfilter.dataset.sfilter;renderMore();return;}
+
+  if(e.target.id==='shopAddBtn'){
+    const inp=document.getElementById('shopInput');
+    if(inp&&inp.value.trim()){S.shopping.push({id:genId(),text:inp.value.trim(),checked:false,cat:'Manual',meal:'Manual'});inp.value='';renderMore();renderHome();}
+    return;
+  }
+  if(e.target.id==='clearCheckedBtn'){S.shopping=S.shopping.filter(i=>!i.checked);renderMore();renderHome();return;}
+
+  // Affirmations
+  if(e.target.id==='affNextBtn'){S.affIdx=Math.floor(Math.random()*AFFIRMATIONS.length);renderMore();return;}
+  if(e.target.id==='affSaveBtn'){const a=AFFIRMATIONS[S.affIdx];if(!S.savedAffs.includes(a))S.savedAffs.unshift(a);renderMore();return;}
+  if(e.target.id==='toggleAllAffsBtn'){S.showAllAffs=!S.showAllAffs;renderMore();return;}
+  const removeSaved=e.target.closest('.remove-saved-btn');
+  if(removeSaved){S.savedAffs.splice(parseInt(removeSaved.dataset.idx),1);renderMore();return;}
+
+  // Meal catalog
+  const mfilter=e.target.closest('[data-mfilter]');
+  if(mfilter){S.filterTheme=mfilter.dataset.mfilter;renderMore();return;}
+
+  const expmeal=e.target.closest('[data-expmeal]');
+  if(expmeal&&!e.target.closest('.add-meal-btn')){S.expandedMeal=S.expandedMeal===expmeal.dataset.expmeal?null:expmeal.dataset.expmeal;renderMore();return;}
+
+  const addMealBtn=e.target.closest('.add-meal-btn');
+  if(addMealBtn){e.stopPropagation();addMealIngredients(addMealBtn.dataset.mealid);renderHome();alert('Added to shopping list! ✓');return;}
+});
+
+// Shop input enter
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='shopInput'){
+    if(e.target.value.trim()){S.shopping.push({id:genId(),text:e.target.value.trim(),checked:false,cat:'Manual',meal:'Manual'});e.target.value='';renderMore();renderHome();}
+  }
+});
+
+
+// ── NEW MODULE EVENTS ─────────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+
+  // Wellness tab shortcuts from home
+  if(e.target.closest('#waterMini')){S.screen='more';showScreen('more');S.moreTab='wellness';document.querySelectorAll('[data-mtab]').forEach(b=>b.classList.toggle('active',b.dataset.mtab==='wellness'));renderMore();return;}
+  if(e.target.closest('#moodMini')){S.screen='more';showScreen('more');S.moreTab='wellness';document.querySelectorAll('[data-mtab]').forEach(b=>b.classList.toggle('active',b.dataset.mtab==='wellness'));renderMore();return;}
+  if(e.target.closest('#prayerCard')){S.screen='more';showScreen('more');S.moreTab='prayer';document.querySelectorAll('[data-mtab]').forEach(b=>b.classList.toggle('active',b.dataset.mtab==='prayer'));renderMore();return;}
+  if(e.target.closest('#memoryOfDay')){S.screen='more';showScreen('more');S.moreTab='memories';document.querySelectorAll('[data-mtab]').forEach(b=>b.classList.toggle('active',b.dataset.mtab==='memories'));renderMore();return;}
+
+  // Water tracker
+  const drop=e.target.closest('[data-drop]');
+  if(drop){const i=parseInt(drop.dataset.drop);S.waterGlasses=i<S.waterGlasses?i:i+1;renderMore();renderHome();return;}
+  if(e.target.id==='addWaterBtn'){if(S.waterGlasses<S.waterGoal)S.waterGlasses++;renderMore();renderHome();return;}
+  if(e.target.id==='resetWaterBtn'){S.waterGlasses=0;renderMore();renderHome();return;}
+
+  // Mood
+  const moodBtn=e.target.closest('[data-mood]');
+  if(moodBtn){S.mood=S.mood===moodBtn.dataset.mood?null:moodBtn.dataset.mood;renderMore();renderHome();return;}
+
+  // Gratitude
+  if(e.target.id==='addGratitudeBtn'){
+    const inp=document.getElementById('gratitudeInput');
+    if(inp&&inp.value.trim()){
+      S.gratitudeEntries.unshift({text:inp.value.trim(),date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+      inp.value='';S.gratitudeInput='';renderMore();
+    }
+    return;
+  }
+
+  // Budget tabs
+  const btab=e.target.closest('[data-btab]');
+  if(btab){S.budgetTab=btab.dataset.btab;document.querySelectorAll('[data-btab]').forEach(b=>b.classList.toggle('active',b.dataset.btab===S.budgetTab));renderMore();return;}
+
+  // Save expense
+  if(e.target.id==='saveExpenseBtn'){
+    const desc=document.getElementById('expDesc')?.value||'';
+    const amount=parseFloat(document.getElementById('expAmount')?.value)||0;
+    const cat=document.getElementById('expCat')?.value||'misc';
+    if(!desc.trim()||!amount)return;
+    S.expenses.unshift({id:genId(),desc,amount,cat,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+    S.expenseForm={desc:'',amount:'',cat};renderMore();return;
+  }
+
+  // Save income
+  if(e.target.id==='saveIncomeBtn'){
+    const desc=document.getElementById('incDesc')?.value||'';
+    const amount=parseFloat(document.getElementById('incAmount')?.value)||0;
+    if(!desc.trim()||!amount)return;
+    S.income.unshift({id:genId(),desc,amount,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+    S.incomeForm={desc:'',amount:''};renderMore();return;
+  }
+
+  // Memories
+  if(e.target.id==='addMemoryBtn'){S.addingMemory=true;renderMore();return;}
+  if(e.target.id==='cancelMemoryBtn'){S.addingMemory=false;renderMore();return;}
+  if(e.target.id==='saveMemoryBtn'){
+    const emoji=document.getElementById('memEmoji')?.value||'🌟';
+    const title=document.getElementById('memTitle')?.value||'';
+    const date=document.getElementById('memDate')?.value||'';
+    const note=document.getElementById('memNote')?.value||'';
+    if(!title.trim())return;
+    S.memories.unshift({id:genId(),emoji,title,date,note,type:'milestone'});
+    S.addingMemory=false;renderMore();renderHome();return;
+  }
+  const delMem=e.target.closest('.del-memory-btn');
+  if(delMem){S.memories.splice(parseInt(delMem.dataset.idx),1);renderMore();renderHome();return;}
+
+  // Prayer
+  if(e.target.id==='savePrayerBtn'){
+    const inp=document.getElementById('prayerInput');
+    if(inp&&inp.value.trim()){
+      S.prayerEntries.unshift({text:inp.value.trim(),date:new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})});
+      inp.value='';S.prayerInput='';renderMore();
+    }
+    return;
+  }
+});
+
+// Budget input live update
+document.addEventListener('input',e=>{
+  const bi=e.target.closest('.budget-input');
+  if(bi){const idx=parseInt(bi.dataset.catidx);S.budgetCats[idx].budget=parseFloat(bi.value)||0;}
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').style.opacity='0';
+    setTimeout(()=>{
+      document.getElementById('splash').style.display='none';
+      document.getElementById('app').style.display='block';
+      showScreen('home');
+      setInterval(()=>{
+        if(S.screen==='home')renderHome();
+      },60000);
+    },600);
+  },2000);
+});
+</script>
+</body>
+</html>
